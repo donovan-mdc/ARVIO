@@ -11,7 +11,8 @@
     "tv-server": "node tvserver/build.mjs",
     "tv-runtime": "node tvserver/runtime.mjs",
     "tv-build": "node tvexport/build.mjs && node tvserver/build.mjs && node tvserver/runtime.mjs && node app/package.mjs",
-    "tv-ipk": "node app/package.mjs"
+    "tv-ipk": "node app/package.mjs",
+    "tv-fetch-torrserve": "node tools/fetch-torrserve.mjs"
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
