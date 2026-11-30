@@ -18,6 +18,8 @@ const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: process.cwd(),
   ...(process.env.ARVIO_STANDALONE === "true" ? { output: "standalone" } : {}),
+  // LG webOS TV-only build (webos/tvexport): static pages served by the on-TV server.
+  ...(process.env.ARVIO_TV_EXPORT === "true" ? { output: "export", trailingSlash: true } : {}),
   env: {
     NEXT_PUBLIC_BUILD_STAMP: buildStamp,
     // Deployment mode is fixed at build time, never selected by a visitor.
@@ -41,6 +43,7 @@ const nextConfig = {
       process.env.NEXT_PUBLIC_SIMKL_V2_CLIENT_ID || process.env.SIMKL_V2_CLIENT_ID || ""
   },
   images: {
+    ...(process.env.ARVIO_TV_EXPORT === "true" ? { unoptimized: true } : {}),
     remotePatterns: [
       { protocol: "https", hostname: "image.tmdb.org" },
       { protocol: "https", hostname: "**" }

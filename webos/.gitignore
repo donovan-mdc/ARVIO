@@ -4,3 +4,4 @@ fonts/sf-pro/*.otf
 fonts/sf-pro/*.ttf
 fonts/sf-pro/*.woff*
 legacy/polyfills/generated/
+www

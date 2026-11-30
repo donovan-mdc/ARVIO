@@ -79,6 +79,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.NEXT_PUBLIC_SELF_HOSTED === "true" && (
           <Script id="arvio-selfhost-config" src="/api/selfhost-config" strategy="beforeInteractive" />
         )}
+        {process.env.NEXT_PUBLIC_TV_ONLY === "true" && (
+          <Script id="arvio-tv-defaults" src="/api/tv-defaults.js" strategy="beforeInteractive" />
+        )}
         {/* iOS reads these raw links most reliably when adding to the home
             screen. `precomposed` is the legacy fallback older iOS honors; both
             carry the version bust. */}

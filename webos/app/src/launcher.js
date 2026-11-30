@@ -105,11 +105,29 @@
   input.addEventListener("focus", function () { focus(0); });
 
   // ares-launch -p '{"server":"http://192.168.x.y:3000"}' presets the server (installed from a PC).
+  var lp = null;
   try {
-    var lp = window.PalmSystem && window.PalmSystem.launchParams ? JSON.parse(window.PalmSystem.launchParams) : null;
+    lp = window.PalmSystem && window.PalmSystem.launchParams ? JSON.parse(window.PalmSystem.launchParams) : null;
     var preset = lp && typeof lp.server === "string" ? normalize(lp.server) : "";
     if (preset && /^https?:\/\/[^\s]+$/i.test(preset)) localStorage.setItem(KEY, preset);
   } catch (e) { /* no or bad launch params: keep the saved server */ }
+  // TV-only install: the ARVIO server runs on this TV (webos/tvserver, started at
+  // boot). Prefer it, waiting up to ~30 s after a cold boot, else the saved server.
+  var LOCAL = "http://127.0.0.1:3000";
   var saved = localStorage.getItem(KEY);
-  if (saved) connect(saved, true); else showSetup();
+  var tries = 0;
+  function tryLocal() {
+    mode = "connecting";
+    $("setup").hidden = true;
+    $("connecting").hidden = false;
+    $("connecting-text").textContent = tries ? "Starting ARVIO on this TV…" : "Connecting…";
+    probe(LOCAL, function (ok) {
+      if (mode !== "connecting") return;
+      if (ok) { localStorage.setItem(KEY, LOCAL); redirectTimer = setTimeout(function () { open(LOCAL); }, 300); return; }
+      if (++tries < 15) { redirectTimer = setTimeout(tryLocal, 2000); return; }
+      if (saved && saved !== LOCAL) { connect(saved, true); return; }
+      showSetup("ARVIO's server on this TV is not running.");
+    });
+  }
+  tryLocal();
 })();

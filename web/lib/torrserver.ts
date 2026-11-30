@@ -8,7 +8,9 @@ let cached: { at: number; base: string } | null = null;
 export function torrServerBase(): string {
   const now = Date.now();
   if (cached && now - cached.at < 1000) return cached.base;
-  const raw = (loadStored<AppSettings>(settingsKey, defaultSettings).torrServerBaseUrl ?? "").trim();
+  let raw = (loadStored<AppSettings>(settingsKey, defaultSettings).torrServerBaseUrl ?? "").trim();
+  // LG TV-only build: the on-TV server reports TorrServer's address and login.
+  if (!raw && typeof window !== "undefined") raw = String((window as { __ARVIO_TV_DEFAULTS__?: { torrServerBaseUrl?: string } }).__ARVIO_TV_DEFAULTS__?.torrServerBaseUrl ?? "").trim();
   let base = raw.replace(/\/+$/, "");
   if (base && !/^https?:\/\//i.test(base)) base = `http://${base}`;
   cached = { at: now, base };

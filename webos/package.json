@@ -6,7 +6,12 @@
   "scripts": {
     "polyfills": "node legacy/build-polyfills.mjs",
     "legacy": "node legacy/transform-build.mjs",
-    "package": "node app/package.mjs"
+    "package": "node app/package.mjs",
+    "tv-www": "node tvexport/build.mjs",
+    "tv-server": "node tvserver/build.mjs",
+    "tv-runtime": "node tvserver/runtime.mjs",
+    "tv-build": "node tvexport/build.mjs && node tvserver/build.mjs && node tvserver/runtime.mjs && node app/package.mjs",
+    "tv-ipk": "node app/package.mjs"
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
