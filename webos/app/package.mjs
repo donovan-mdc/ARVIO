@@ -6,5 +6,6 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, "../dist");
 fs.mkdirSync(out, { recursive: true });
-const ares = path.join(here, "../node_modules/.bin/ares-package");
-execFileSync(ares, ["--no-minify", "-o", out, path.join(here, "src")], { stdio: "inherit" });
+// Run the CLI script with this Node directly (node_modules/.bin shims are .cmd files on Windows).
+const ares = path.join(here, "../node_modules/@webos-tools/cli/bin/ares-package.js");
+execFileSync(process.execPath, [ares, "--no-minify", "-o", out, path.join(here, "src")], { stdio: "inherit" });
