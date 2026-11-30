@@ -2,6 +2,14 @@
 # Installs and starts the ARVIO TV server (files pushed to /media/developer/arvio),
 # and adds a Homebrew Channel boot hook so it starts with the TV.
 H=/media/developer/arvio
+# tv_push treats dest as a folder: unwrap single-file pushes (server.cjs/server.cjs).
+for f in server.cjs server.env start.sh; do
+  if [ -d "$H/$f" ]; then
+    inner=$(ls -A "$H/$f" | head -1)
+    [ -n "$inner" ] && mv "$H/$f/$inner" "$H/$f.tmp" && rm -rf "$H/$f" && mv "$H/$f.tmp" "$H/$f"
+  fi
+done
+sed -i 's/\r$//' $H/start.sh $H/server.env 2>/dev/null
 [ -f $H/server.cjs ] && [ -d $H/www ] && [ -f $H/start.sh ] || { echo "missing files in $H"; ls -la $H; exit 1; }
 chmod +x $H/start.sh
 RT=$H/runtime; [ -d $RT ] || RT=/mnt/lg/cmn_data/arvio/runtime
