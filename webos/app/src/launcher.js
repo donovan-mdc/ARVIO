@@ -113,7 +113,7 @@
   } catch (e) { /* no or bad launch params: keep the saved server */ }
   // TV-only install: the ARVIO server runs on this TV (webos/tvserver, started at
   // boot). Prefer it, waiting up to ~30 s after a cold boot, else the saved server.
-  var LOCAL = "http://127.0.0.1:3000";
+  var LOCAL = "http://127.0.0.1:8787";
   var saved = localStorage.getItem(KEY);
   var tries = 0;
   function tryLocal() {

@@ -1,5 +1,5 @@
 // ARVIO TV-only server: serves the static TV build (www/) and ARVIO's own API
-// route handlers on 127.0.0.1:3000, on the TV itself. No Next.js at runtime.
+// route handlers on 127.0.0.1:8787, on the TV itself. No Next.js at runtime.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -42,7 +42,7 @@ const ROUTES: Array<{ prefix: string; mod: Mod; param?: string; catchAll?: boole
 
 const ROOT = path.resolve(process.env.ARVIO_TV_HOME || path.join(__dirname, ".."));
 const WWW = path.join(ROOT, "www");
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || "127.0.0.1";
 
 // server.env next to the server: KEY=VALUE lines (TMDB key, client ids...).

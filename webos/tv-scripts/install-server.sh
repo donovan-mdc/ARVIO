@@ -12,6 +12,8 @@ done
 sed -i 's/\r$//' $H/start.sh $H/server.env 2>/dev/null
 [ -f $H/server.cjs ] && [ -d $H/www ] && [ -f $H/start.sh ] || { echo "missing files in $H"; ls -la $H; exit 1; }
 chmod +x $H/start.sh
+# Port 3000 belongs to a webOS system service on this TV; ARVIO uses 8787.
+sed -i 's/PORT=3000/PORT=8787/' $H/start.sh
 RT=$H/runtime; [ -d $RT ] || RT=/mnt/lg/cmn_data/arvio/runtime
 chmod +x $RT/lib/ld-musl-armhf.so.1 $RT/usr/bin/node
 "$RT/lib/ld-musl-armhf.so.1" --library-path "$RT/lib:$RT/usr/lib" "$RT/usr/bin/node" -v || { echo "node runtime does not start"; exit 1; }
@@ -29,10 +31,10 @@ if command -v setsid >/dev/null 2>&1; then setsid $H/start.sh >/tmp/arvio-server
 else (nohup $H/start.sh >/tmp/arvio-server.log 2>&1 </dev/null &) ; fi
 i=0
 while [ $i -lt 40 ]; do
-  if T 4 wget -q -O /tmp/arvio-v.json http://127.0.0.1:3000/version.json 2>/dev/null && grep -q '"v"' /tmp/arvio-v.json; then
-    echo "ARVIO server is up on 127.0.0.1:3000"
-    T 6 wget -q -O /dev/null http://127.0.0.1:3000/; echo "index rc=$?"
-    (T 6 wget -q -O - http://127.0.0.1:3000/api/tv-defaults.js 2>/dev/null | sed 's#//[^@]*@#//***@#')
+  if T 4 wget -q -O /tmp/arvio-v.json http://127.0.0.1:8787/version.json 2>/dev/null && grep -q '"v"' /tmp/arvio-v.json; then
+    echo "ARVIO server is up on 127.0.0.1:8787"
+    T 6 wget -q -O /dev/null http://127.0.0.1:8787/; echo "index rc=$?"
+    (T 6 wget -q -O - http://127.0.0.1:8787/api/tv-defaults.js 2>/dev/null | sed 's#//[^@]*@#//***@#')
     free -m
     exit 0
   fi
