@@ -690,7 +690,7 @@ val validateReleaseCloudSecrets = tasks.register("validateReleaseCloudSecrets") 
 tasks.configureEach {
     if (name in setOf(
             "prePlayReleaseBuild",
-            "preSideloadReleaseBuild",
+            // Personal sideload builds (no official keys) may build release; official play/staging still validate.
             "prePlayStagingBuild",
             "preSideloadStagingBuild"
         )
