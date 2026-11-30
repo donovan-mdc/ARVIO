@@ -21,18 +21,19 @@ cat > /var/lib/webosbrew/init.d/70-arvio <<'HOOK'
 ( sleep 5; /media/developer/arvio/start.sh >/tmp/arvio-server.log 2>&1 </dev/null ) >/dev/null 2>&1 &
 HOOK
 chmod +x /var/lib/webosbrew/init.d/70-arvio
-for p in $(ps | grep 'arvio/server.cjs' | grep -v grep | awk '{print $1}'); do kill $p; done
+T() { s=$1; shift; "$@" & p=$!; ( sleep $s; kill -9 $p 2>/dev/null ) & w=$!; wait $p 2>/dev/null; r=$?; kill $w 2>/dev/null; return $r; }
+for d in /proc/[0-9]*; do grep -q 'server.cjs' $d/cmdline 2>/dev/null && kill -9 ${d#/proc/}; done
 sleep 1
 # Fully detach (new session, no inherited fds) so the SSH session can close.
 if command -v setsid >/dev/null 2>&1; then setsid $H/start.sh >/tmp/arvio-server.log 2>&1 </dev/null &
 else (nohup $H/start.sh >/tmp/arvio-server.log 2>&1 </dev/null &) ; fi
 i=0
 while [ $i -lt 40 ]; do
-  if (wget -q -T 2 -O - http://127.0.0.1:3000/version.json || curl -s -m 2 http://127.0.0.1:3000/version.json) 2>/dev/null | grep -q '"v"'; then
+  if T 4 wget -q -O /tmp/arvio-v.json http://127.0.0.1:3000/version.json 2>/dev/null && grep -q '"v"' /tmp/arvio-v.json; then
     echo "ARVIO server is up on 127.0.0.1:3000"
-    (wget -q -T 5 -O /dev/null -S http://127.0.0.1:3000/ 2>&1 || true) | head -3
-    (wget -q -T 5 -O - http://127.0.0.1:3000/api/tv-defaults.js 2>/dev/null | sed 's#//[^@]*@#//***@#')
-    free -m; ps | grep 'server.cjs' | grep -v grep
+    T 6 wget -q -O /dev/null http://127.0.0.1:3000/; echo "index rc=$?"
+    (T 6 wget -q -O - http://127.0.0.1:3000/api/tv-defaults.js 2>/dev/null | sed 's#//[^@]*@#//***@#')
+    free -m
     exit 0
   fi
   i=$((i+1)); sleep 1
