@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { UpdateWatcher } from "@/components/shell/UpdateWatcher";
 import { DEVICE_CLASS_SCRIPT } from "@/lib/deviceClass";
+import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 // Shared sheets only: tokens, resets, shell, top nav, cards, rails, dialogs.
 // Screen sheets are imported by their screen components (code-split with them).
 import "./globals.css";
 import "./source-setup.css";
 import "./app-foundations.css";
+import "./liquid-glass.css";
 
 export const metadata: Metadata = {
   title: "ARVIO",
@@ -64,6 +66,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             focus rings and touch hover guards never flash in late. The class
             attribute is not React-managed, hence suppressHydrationWarning. */}
         <script dangerouslySetInnerHTML={{ __html: DEVICE_CLASS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
+        {/* webOS 4.x / Chromium 53 TV build: synchronous polyfills that must run
+            before any Next.js chunk (see webos/legacy). Parser-blocking on purpose. */}
+        {process.env.NEXT_PUBLIC_LEGACY_TV === "true" && (
+          // eslint-disable-next-line @next/next/no-sync-scripts
+          <script src="/legacy-tv/polyfills.js" />
+        )}
         {process.env.NEXT_PUBLIC_UNRAID_DISTRIBUTION === "true" && (
           <link rel="license" href="/distribution-sources/index.html" />
         )}

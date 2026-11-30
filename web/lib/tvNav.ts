@@ -332,6 +332,16 @@ export function performBack(): BackResult {
   return stepBackInApp() ? "history" : "none";
 }
 
+/**
+ * Back on the root screen of a packaged TV app returns to the TV's launcher
+ * (webOS: PalmSystem.platformBack, which the ARVIO webOS app shell provides).
+ * Plain TV browsers have nothing to exit to, so this does nothing there.
+ */
+function exitTvApp() {
+  const palm = (window as unknown as { PalmSystem?: { platformBack?: () => void } }).PalmSystem;
+  if (palm && typeof palm.platformBack === "function") palm.platformBack();
+}
+
 function appVideo(): HTMLVideoElement | null {
   return document.querySelector("video");
 }
@@ -365,7 +375,8 @@ function onKeyDown(event: KeyboardEvent) {
   if (TV_BACK_CODES.has(event.keyCode) || event.key === "GoBack" || event.key === "BrowserBack" || event.key === "XF86Back") {
     event.preventDefault(); // keep the TV browser from exiting the app
     enterKbdNav();
-    performBack();
+    // Nothing left to go back to: leave the app like a native TV app does.
+    if (performBack() === "none") exitTvApp();
     return;
   }
 

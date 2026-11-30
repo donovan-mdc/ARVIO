@@ -1,13 +1,14 @@
 "use client";
 import { CheckCircle, Download, RefreshCw, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { ACCENTS, ACCENT_NAMES } from "@/lib/accents";
-import { isAppleMobile, isLinux, isMac, isWindows, setVlcProtocolReady, triggerDownload, vlcProtocolReady, VLC_SETUP_SH_URL, VLC_SETUP_URL } from "@/lib/externalPlayers";
+import { UI_FONT_OPTIONS, sfProFilesAvailable, type UiFont } from "@/lib/uiFonts";
+import { APPEARANCE_OPTIONS, type AppearanceStyle } from "@/lib/appearance";
+import { isLinux, isMac, isWindows, setVlcProtocolReady, triggerDownload, vlcProtocolReady, VLC_SETUP_SH_URL, VLC_SETUP_URL } from "@/lib/externalPlayers";
 import { useAppPick } from "@/lib/store";
 import { kidsLevelOf } from "@/lib/kids";
 import { navigationSectionVisible, withNavigationSectionVisible } from "@/lib/navigationVisibility";
-import { tvHomeStyleOf, withTvHomeStyle } from "@/lib/tvHomeStyle";
 import { DownloadsPanel } from "../DownloadsPanel";
 import { Group, Row, Segmented, Select, SectionHeader, Status, Swatches, TextInput, Toggle } from "../ui";
 
@@ -15,15 +16,15 @@ const settingsKey = "arvio.web.settings";
 
 /* ---------- Home and appearance ---------- */
 
-const HOME_STYLE_HINTS = {
-  cards_hero: "TV: cards that open wide over a full-screen hero with genres, studio and ratings",
-  cards: "TV: large \"For you\" banner (browse with left and right), focused card shows its description",
-  classic: "TV: the focused title fills the screen, with the rows below it"
-};
-
 export function AppearanceSection() {
   const { settings, updateSettings: set, activeProfile } = useAppPick("settings", "updateSettings", "activeProfile");
-  const homeStyle = tvHomeStyleOf(settings);
+  const [sfProMissing, setSfProMissing] = useState(false);
+  useEffect(() => {
+    if (settings.uiFont !== "sf-pro") return;
+    let live = true;
+    void sfProFilesAvailable().then((ok) => { if (live) setSfProMissing(!ok); });
+    return () => { live = false; };
+  }, [settings.uiFont]);
   return (
     <>
       <SectionHeader title="Home and appearance" description="How ARVIO looks, and what shows on Home." />
@@ -31,6 +32,15 @@ export function AppearanceSection() {
         <Row id="accent" label="Accent color" scope="all">
           <Swatches label="Accent color" value={ACCENTS[settings.accentColor] ? settings.accentColor : "arctic"} onChange={(v) => set({ accentColor: v })}
             options={ACCENT_NAMES.map(([id, name]) => [id, name, ACCENTS[id]])} />
+        </Row>
+        <Row id="look" label="Look" hint="Liquid Glass: translucent glass panels and controls. Older TVs show it without background blur." scope="all">
+          <Segmented label="Look" value={(settings.appearanceStyle ?? "standard") as AppearanceStyle} onChange={(v) => set({ appearanceStyle: v })} options={APPEARANCE_OPTIONS} />
+        </Row>
+        <Row id="ui-font" label="Font" scope="all"
+          hint={settings.uiFont === "sf-pro" && sfProMissing
+            ? "SF Pro files were not found on this server. Copy Apple's SF Pro Text .otf files (or SF-Pro.ttf) into the fonts/sf-pro folder of your ARVIO server. Inter is used until then."
+            : "Inter is included and matches the Android app. SF Pro uses font files from your own server."}>
+          <Segmented label="Font" value={(settings.uiFont ?? "inter") as UiFont} onChange={(v) => set({ uiFont: v })} options={UI_FONT_OPTIONS} />
         </Row>
         <Row id="oled" label="Pure black background" hint="Saves power on OLED screens." scope="all">
           <Toggle label="Pure black background" value={settings.oledBlack} onChange={(v) => set({ oledBlack: v })} />
@@ -43,9 +53,8 @@ export function AppearanceSection() {
         </Row>
       </Group>
       <Group title="Home screen">
-        <Row id="home-style" label="Home style" hint={HOME_STYLE_HINTS[homeStyle]} scope="android" stack>
-          <Segmented label="Home style" value={homeStyle} onChange={(v) => set(withTvHomeStyle(v))}
-            options={[["cards_hero", "Cards + hero"], ["cards", "Cards"], ["classic", "Classic"]]} />
+        <Row id="netflix-home" label="Netflix-style Home" hint="A large featured billboard with trailer; the focused card expands with its description." scope="android">
+          <Toggle label="Netflix-style Home" value={settings.netflixHomeStyle ?? true} onChange={(v) => set({ netflixHomeStyle: v })} />
         </Row>
         <Row id="watchlist-home" label="Show watchlist on Home" hint="Place your watchlist below Continue Watching." scope="android">
           <Toggle label="Show watchlist on Home" value={settings.watchlistOnHome ?? false} onChange={(v) => set({ watchlistOnHome: v })} />
@@ -119,7 +128,7 @@ export function AndroidTvSection() {
         <Row id="user-agent" label="Custom user agent" hint="Only if a source needs it. Leave empty for the default." scope="android" stack>
           <TextInput label="Custom user agent" wide value={settings.customUserAgent} placeholder="Default" onChange={(v) => set({ customUserAgent: v })} />
         </Row>
-        <Row id="torrserver" label="TorrServer address" hint="Your TorrServer, for torrent sources." scope="android" stack>
+        <Row id="torrserver" label="TorrServer address" hint="Your TorrServer, for torrent sources (P2P). On a TV, use your PC's address, e.g. http://192.168.2.10:8090." scope="all" stack>
           <TextInput label="TorrServer address" wide value={settings.torrServerBaseUrl} placeholder="http://127.0.0.1:8090" inputMode="url" onChange={(v) => set({ torrServerBaseUrl: v.trim() })} />
         </Row>
       </Group>
@@ -180,7 +189,7 @@ export function BrowserSection() {
       <Group title="Player">
         <Row id="default-player" label="Preferred player for manual sources" hint="Autoplay always plays in this browser. Choose external players manually from Sources." scope="web">
           <Select label="Preferred player" value={settings.defaultPlayer} onChange={(v) => set({ defaultPlayer: v })}
-            options={[["browser", "ARVIO player (browser)"], ["vlc", "VLC"], ["infuse", "Infuse"], ...((mac || isAppleMobile() || settings.defaultPlayer === "movento") ? [["movento", "Movento"] as [typeof settings.defaultPlayer, string]] : [])]} />
+            options={[["browser", "ARVIO player (browser)"], ["vlc", "VLC"], ["infuse", "Infuse"]]} />
         </Row>
         <Row id="smooth-scrolling" label="Smooth scrolling" scope="web">
           <Toggle label="Smooth scrolling" value={settings.smoothScrolling} onChange={(v) => set({ smoothScrolling: v })} />

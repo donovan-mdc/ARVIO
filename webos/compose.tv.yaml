@@ -1,0 +1,33 @@
+# ARVIO server for the LG webOS TV app.  From the repository root:
+#   cp web/.env.selfhost.example web/.env.local   # add your TMDB_API_KEY
+#   docker compose -f webos/compose.tv.yaml up -d --build
+# The TV must reach this machine, so the port is published on your LAN
+# (ARVIO_BIND_ADDRESS, default 0.0.0.0). Do not expose it to the internet.
+services:
+  arvio-tv:
+    build:
+      context: ..
+      dockerfile: webos/Dockerfile.tv
+    ports:
+      - "${ARVIO_BIND_ADDRESS:-0.0.0.0}:${ARVIO_PORT:-3000}:3000"
+    env_file:
+      - ../web/.env.local
+    environment:
+      NEXT_PUBLIC_SELF_HOSTED: "true"
+      NEXT_PUBLIC_PAYWALL_ENABLED: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    init: true
+    volumes:
+      - simkl-sessions:/app/.data/simkl-sessions
+      - wetrakr-sessions:/app/.data/wetrakr-sessions
+      # Optional: your own SF Pro .otf files (see webos/fonts/sf-pro/README.txt)
+      - ./fonts/sf-pro:/app/fonts/sf-pro:ro
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  simkl-sessions:
+  wetrakr-sessions:

@@ -1,0 +1,18 @@
+{
+  "id": "tv.arvio.webos",
+  "version": "1.0.0",
+  "vendor": "ARVIO",
+  "type": "web",
+  "main": "index.html",
+  "title": "ARVIO",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "splashBackground": "splash.png",
+  "bgColor": "#000000",
+  "iconColor": "#000000",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": false,
+  "transparent": false,
+  "requiredMemory": 400
+}

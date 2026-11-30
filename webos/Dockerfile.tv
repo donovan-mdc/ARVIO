@@ -1,0 +1,46 @@
+# ARVIO Web, TV build: the self-hosted server your LG webOS TV app connects to.
+# Same app as web/Dockerfile.selfhost, plus the Chromium 53 (webOS 4.x) legacy
+# transform from webos/legacy. Modern browsers keep working against it.
+# Build from the repository root:  docker compose -f webos/compose.tv.yaml up --build
+FROM node:22-bookworm-slim AS deps
+WORKDIR /app/web
+COPY web/package.json web/package-lock.json web/.npmrc ./
+RUN npm ci
+WORKDIR /app/webos
+COPY webos/package.json webos/package-lock.json ./
+RUN npm ci --ignore-scripts
+
+FROM node:22-bookworm-slim AS builder
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_SELF_HOSTED=true \
+    NEXT_PUBLIC_PAYWALL_ENABLED=false \
+    NEXT_PUBLIC_LEGACY_TV=true \
+    ARVIO_TRANSLATION_MODE=prebuilt \
+    ARVIO_STANDALONE=true
+COPY web ./web
+COPY webos ./webos
+COPY --from=deps /app/web/node_modules ./web/node_modules
+COPY --from=deps /app/webos/node_modules ./webos/node_modules
+RUN cd web && node ../webos/legacy/build.mjs . --prepare && npm run build && node scripts/collect-licenses.mjs && node ../webos/legacy/build.mjs . \
+ && rm -rf .next/static.pristine
+
+FROM node:22-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_SELF_HOSTED=true \
+    NEXT_PUBLIC_PAYWALL_ENABLED=false \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
+COPY --from=builder --chown=node:node /app/web/.next/standalone ./
+COPY --from=builder --chown=node:node /app/web/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/web/public ./public
+COPY --from=builder --chown=node:node /app/web/LICENSE ./licenses/ARVIO-LICENSE
+COPY --from=builder --chown=node:node /app/web/.next/third-party-notices ./licenses/third-party
+RUN mkdir -p /app/.data/simkl-sessions /app/.data/wetrakr-sessions /app/fonts/sf-pro && chown -R node:node /app/.data /app/fonts && chmod 700 /app/.data
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
+  CMD node -e "fetch('http://127.0.0.1:3000/version.json',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "server.js"]

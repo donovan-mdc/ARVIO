@@ -222,6 +222,7 @@ export interface CollectionSourceConfig {
 
 export interface StreamBehaviorHints {
   notWebReady?: boolean;
+  torrServer?: boolean;
   cached?: boolean | null;
   bingeGroup?: string | null;
   directUrl?: string | null;
@@ -627,6 +628,10 @@ export interface AppSettings {
   smoothScrolling: boolean;
   spoilerBlur: boolean;
   accentColor: string;
+  /** UI typeface (web/TV only): bundled Inter, user-supplied SF Pro, or the system font. */
+  uiFont?: "inter" | "sf-pro" | "system";
+  /** Visual style (web/TV): the standard look or Liquid Glass (lib/appearance.ts). */
+  appearanceStyle?: "standard" | "liquid-glass";
   // Network
   dnsProvider: "system" | "cloudflare" | "google" | "adguard" | "quad9";
   showLoadingStats: boolean;

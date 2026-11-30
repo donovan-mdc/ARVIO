@@ -1,0 +1,26 @@
+/* ES5/CSS2-era styles only: this page runs on Chromium 53 (webOS 4.x). */
+html, body { margin: 0; height: 100%; background: #000; color: #ededed; font-family: "LG Smart UI", "Museo Sans", Roboto, sans-serif; overflow: hidden; }
+.launcher { position: relative; height: 100%; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 213, 136, 0.16), rgba(0, 0, 0, 0) 55%), #000; }
+.brand { display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; margin-bottom: 56px; }
+.logo { width: 96px; height: 96px; margin-right: 18px; }
+.wordmark { height: 40px; margin-bottom: 8px; }
+.panel { width: 980px; text-align: center; }
+.panel[hidden] { display: none; }
+h1 { font-size: 46px; font-weight: 600; margin: 0 0 18px; }
+.lead { font-size: 26px; line-height: 1.45; color: rgba(237, 237, 237, 0.72); margin: 0 0 40px; }
+.lead b { color: #ededed; font-weight: 600; }
+.status { font-size: 30px; color: rgba(237, 237, 237, 0.82); }
+.field { display: block; text-align: left; }
+.field span { display: block; font-size: 22px; color: rgba(237, 237, 237, 0.6); margin: 0 0 10px 4px; }
+input { box-sizing: border-box; width: 100%; height: 84px; padding: 0 28px; font-size: 32px; color: #fff; background: #111; border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 18px; outline: none; }
+.error { min-height: 36px; font-size: 24px; color: #ff6f61; margin: 16px 0 8px; }
+.actions { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; }
+button { min-width: 260px; height: 80px; margin: 0 14px; padding: 0 40px; font-size: 30px; font-weight: 600; color: #ededed; background: rgba(237, 237, 237, 0.12); border: 0; border-radius: 40px; outline: none; }
+button.primary { background: #ededed; color: #000; }
+input.focused, button.focused { box-shadow: 0 0 0 4px #000, 0 0 0 8px #ededed; -webkit-transform: scale(1.04); transform: scale(1.04); }
+input.focused { border-color: #ededed; -webkit-transform: none; transform: none; }
+.hint { font-size: 22px; color: rgba(237, 237, 237, 0.55); margin-top: 28px; }
+.hint.small { font-size: 20px; margin-top: 40px; }
+.key { display: inline-block; width: 22px; height: 22px; border-radius: 4px; vertical-align: -3px; }
+.key.red { background: #e2231a; }

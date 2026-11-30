@@ -310,13 +310,13 @@ export function usePlaybackEngine({ autoSourceHopsRef, currentStreamRef, failure
         // A cold debrid link has to be fetched and cached by the provider
         // before the first byte arrives, which regularly exceeds the VOD
         // budget — condemning sources that were about to work.
-      }, currentRung.startupMs ?? (liveTv ? 10000 : (parseDebridStream(stream.originalUrl ?? stream.url) ? 25000 : 13000)));
+      }, currentRung.startupMs ?? (liveTv ? 10000 : (stream.behaviorHints?.torrServer ? 45000 : parseDebridStream(stream.originalUrl ?? stream.url) ? 25000 : 13000)));
       // Metadata can arrive without a playable frame. Give each fallback its
       // own frame deadline; the original attempt must not cancel a new relay.
       playableWatchdog = window.setTimeout(() => {
         if (cancelled || hasPlayed || video.readyState >= 2) return;
         handlePlaybackError({ transport: currentRung.transport ?? stream.transport ?? "file", kind: "network", fatal: true, retryable: true, code: "STARTUP_TIMEOUT", message: "The source did not respond. Please try again or choose another source.", ...(lastFailedResource ? { resourceUrl: lastFailedResource } : {}) });
-      }, liveTv ? (currentRung.startupMs ?? 10000) + 5000 : (parseDebridStream(stream.originalUrl ?? stream.url) ? 38000 : 20000));
+      }, liveTv ? (currentRung.startupMs ?? 10000) + 5000 : (stream.behaviorHints?.torrServer ? 60000 : parseDebridStream(stream.originalUrl ?? stream.url) ? 38000 : 20000));
     };
     let awaitingGesture = false;
     const requestPlayback = () => {

@@ -4,6 +4,7 @@ import { jsonRequest, proxiedUrl } from "./http";
 import { hasResolverConfig } from "./config";
 import { getResolverStreamsProgressive } from "./resolver";
 import { loadStored, saveStored } from "./storage";
+import { torrServerStreamUrl } from "./torrserver";
 import { isBrowserPlayableStream, isIosPlayableStream } from "./streamCompatibility";
 import { isInformationalAddonStream } from "./addonStreamInfo";
 import type { AddonCatalog, InstalledAddon, MediaItem, StreamSource, SubtitleTrack } from "./types";
@@ -579,7 +580,10 @@ function normalizeStream(stream: RawStream, addon: InstalledAddon): StreamSource
   const size = streamText(stream.size);
   const addonName = streamText(addon.name) ?? "Source";
   const text = [title, name, description, size].filter(Boolean).join(" ");
-  const url = streamUrl(stream);
+  // P2P: torrent addons return an infoHash and no url. With a TorrServer set
+  // (Settings > Devices), it streams the torrent to the player over plain HTTP.
+  const torrUrl = streamUrl(stream) ? null : torrServerStreamUrl(stream.infoHash, stream.fileIdx, streamText(stream.behaviorHints?.filename));
+  const url = streamUrl(stream) ?? torrUrl;
   const normalized: StreamSource = {
     source: name ?? title ?? addonName,
     addonName,
@@ -593,7 +597,8 @@ function normalizeStream(stream: RawStream, addon: InstalledAddon): StreamSource
     behaviorHints: {
       ...(stream.behaviorHints ?? {}),
       filename: streamText(stream.behaviorHints?.filename) ?? null,
-      notWebReady: !url && Boolean(stream.infoHash || stream.ytId || stream.behaviorHints?.videoHash)
+      notWebReady: !url && Boolean(stream.infoHash || stream.ytId || stream.behaviorHints?.videoHash),
+      ...(torrUrl ? { torrServer: true } : {})
     },
     subtitles: stream.subtitles ?? [],
     sources: stream.sources ?? [],

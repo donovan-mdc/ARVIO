@@ -1,0 +1,31 @@
+{
+  "name": "arvio-webos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ARVIO for LG webOS TV 4.x+ (Chromium 53): legacy build of ARVIO Web plus the webOS app package",
+  "scripts": {
+    "polyfills": "node legacy/build-polyfills.mjs",
+    "legacy": "node legacy/transform-build.mjs",
+    "package": "node app/package.mjs"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.4",
+    "@babel/plugin-transform-dotall-regex": "^8.0.1",
+    "@babel/plugin-transform-named-capturing-groups-regex": "^8.0.1",
+    "@babel/plugin-transform-unicode-property-regex": "^8.0.1",
+    "@babel/plugin-transform-unicode-sets-regex": "^8.0.1",
+    "@fontsource/inter": "^5.3.0",
+    "@juggle/resize-observer": "^3.4.0",
+    "@webos-tools/cli": "^3.2.6",
+    "abortcontroller-polyfill": "^1.7.8",
+    "acorn": "^8.19.0",
+    "core-js": "^3.51.0",
+    "esbuild": "^0.28.2",
+    "pepjs": "^0.5.3",
+    "postcss": "^8.5.34",
+    "postcss-selector-parser": "^7.2.1",
+    "postcss-value-parser": "^4.2.0",
+    "smoothscroll-polyfill": "^0.4.4",
+    "wicg-inert": "^3.1.3"
+  }
+}

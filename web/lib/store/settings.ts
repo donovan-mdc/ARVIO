@@ -67,6 +67,8 @@ export const defaultSettings: AppSettings = {
   smoothScrolling: true,
   spoilerBlur: false,
   accentColor: "arctic",
+  uiFont: "inter",
+  appearanceStyle: "standard",
   dnsProvider: "system",
   showLoadingStats: false,
   customUserAgent: "",

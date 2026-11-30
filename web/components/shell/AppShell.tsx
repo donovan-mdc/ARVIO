@@ -5,11 +5,12 @@ import dynamic from "next/dynamic";
 import { useAppPick } from "@/lib/store";
 import { kidsLevelOf } from "@/lib/kids";
 import { config } from "@/lib/config";
-import { GUEST_SECTIONS, guestBrowsingAvailable } from "@/lib/guestBrowsing";
 import { ACCENTS } from "@/lib/accents";
 import { useTranslation } from "@/lib/i18n";
 import { focusAfterViewChange, installTvNav } from "@/lib/tvNav";
 import { watchHoverCapability } from "@/lib/deviceClass";
+import { applyUiFont } from "@/lib/uiFonts";
+import { applyAppearance } from "@/lib/appearance";
 import { HomeScreen as HomeScreenView } from "@/components/home/HomeScreen";
 import { ProfileSelectionScreen } from "@/components/profile/ProfileSelectionScreen";
 import { HomeScreenTip } from "@/components/player/HomeScreenTip";
@@ -29,11 +30,8 @@ import { notifySectionNavigation } from "./UpdateWatcher";
 import { XboxControllerTip } from "./XboxControllerTip";
 import { OfflineNotice } from "./OfflineNotice";
 import { PremiumPurchaseIntent } from "./PremiumPurchaseIntent";
-import { GuestBanner } from "./GuestBanner";
 import { SportsReminderHost } from "./SportsReminderHost";
 import { SportsLiveHost } from "./SportsLiveHost";
-import { KidsStarterRows } from "./KidsStarterRows";
-import { ParentGate } from "./ParentGate";
 
 // The shell re-renders whenever the view, section, details or player change.
 // Its always-mounted children subscribe to the store fields they show
@@ -142,18 +140,15 @@ const ShellOverlays = memo(function ShellOverlays() {
 });
 
 export function AppShell() {
-  const { auth, goToLogin, signOut, view, section, setSection, settings, selected, activeStream, activeChannel, activeProfile, profiles, selectProfile, closePlayer } = useAppPick("auth", "goToLogin", "signOut", "view", "section", "setSection", "settings", "selected", "activeStream", "activeChannel", "activeProfile", "profiles", "selectProfile", "closePlayer");
+  const { auth, goToLogin, signOut, view, section, setSection, settings, selected, activeStream, activeChannel, activeProfile, closePlayer } = useAppPick("auth", "goToLogin", "signOut", "view", "section", "setSection", "settings", "selected", "activeStream", "activeChannel", "activeProfile", "closePlayer");
   const kidsProfile = Boolean(kidsLevelOf(activeProfile));
   // A kids profile never stays on Live TV, however it got there (a saved section, a link).
   useEffect(() => {
     if (kidsProfile && (section === "tv" || section === "music")) setSection("home");
   }, [kidsProfile, section, setSection]);
-  // The parent PIN opens the settings of a kids profile until they are left.
-  const [settingsUnlockedFor, setSettingsUnlockedFor] = useState<string | null>(null);
-  const inSettings = view === "app" && (section === "settings" || section === "addons");
-  useEffect(() => {
-    if (!inSettings) setSettingsUnlockedFor(null);
-  }, [inSettings]);
+  // UI font (Settings > Home and appearance > Font), applied document-wide.
+  useEffect(() => { applyUiFont(settings.uiFont); }, [settings.uiFont]);
+  useEffect(() => { applyAppearance(settings.appearanceStyle); }, [settings.appearanceStyle]);
   const [mounted, setMounted] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
   // The music player (and its code) loads with the first visit to Music, then stays for the session.
@@ -171,21 +166,6 @@ export function AppShell() {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  // Guest browsing (hosted, never signed in on this browser): Home, Search and
-  // title pages without an account, on a local profile. Play asks for an
-  // account and Premium (EntitlementGate).
-  const guestProfile = profiles.find((profile) => !profile.isLocked) ?? null;
-  const guest = mounted && !auth && Boolean(guestProfile) && guestBrowsingAvailable(false);
-  const guestEntering = useRef(false);
-  useEffect(() => {
-    if (!guest || view === "app" || !guestProfile || guestEntering.current) return;
-    guestEntering.current = true;
-    void selectProfile(guestProfile).finally(() => { guestEntering.current = false; });
-  }, [guest, view, guestProfile, selectProfile]);
-  useEffect(() => {
-    if (guest && !GUEST_SECTIONS.includes(section)) setSection("home");
-  }, [guest, section, setSection]);
 
   // D-pad / keyboard spatial navigation for TV browsers (Tizen, webOS, Xbox)
   // and desktop keyboards: arrows move focus, Enter activates, TV Back runs
@@ -232,10 +212,9 @@ export function AppShell() {
 
   // Show the product before requesting a login. After signing in, the app
   // opens in explore mode (see EntitlementGate).
-  if (config.paywallEnabled && !auth && !guest) {
+  if (config.paywallEnabled && !auth) {
     return <><PaywallScreen state={null} accountId={null} isSignedIn={false} onEntitled={() => {}} onConnect={goToLogin} onSignOut={signOut} /><ShellOverlays /></>;
   }
-  if (guest && view !== "app") return <ScreenLoading />;
   if (view === "login") return <><ScreenBoundary screen="login"><LoginScreen /></ScreenBoundary><ShellOverlays /></>;
 
   const accent = ACCENTS[settings.accentColor] ?? ACCENTS.arctic;
@@ -252,13 +231,13 @@ export function AppShell() {
       className={`app-shell ${settings.oledBlack ? "oled" : ""} ${settings.spoilerBlur ? "spoiler-blur" : ""}`}
       style={{ ["--accent" as string]: accent }}
     >
-      {(!activeStream || (section === "tv" && activeChannel)) && <TopNav guest={guest} />}
+      {(!activeStream || (section === "tv" && activeChannel)) && <TopNav />}
       <PartnerLinkHandler />
 
       <section className="content">
         {section === "home" && (!selected || collectionOpen) && (
           <div hidden={Boolean(selected)}>
-            <ScreenBoundary screen="home">{guest ? <GuestBanner onSignIn={goToLogin} /> : <NoAddonsPrompt />}<HomeScreen onCollectionOpenChange={setCollectionOpen} /></ScreenBoundary>
+            <ScreenBoundary screen="home"><NoAddonsPrompt /><HomeScreen onCollectionOpenChange={setCollectionOpen} /></ScreenBoundary>
           </div>
         )}
         {selected ? (
@@ -269,8 +248,8 @@ export function AppShell() {
             {section === "watchlist" && <ScreenBoundary screen="library"><WatchlistScreen /></ScreenBoundary>}
             {section === "tv" && !kidsProfile && <ScreenBoundary screen="tv"><LiveTvScreen /></ScreenBoundary>}
             {section === "music" && !kidsProfile && <ScreenBoundary screen="music"><MusicScreen /></ScreenBoundary>}
-            {section === "addons" && <ScreenBoundary screen="addons"><ParentGate unlockedFor={settingsUnlockedFor} onUnlock={setSettingsUnlockedFor}><AddonsScreen /></ParentGate></ScreenBoundary>}
-            {section === "settings" && <ScreenBoundary screen="settings"><ParentGate unlockedFor={settingsUnlockedFor} onUnlock={setSettingsUnlockedFor}><SettingsScreen /></ParentGate></ScreenBoundary>}
+            {section === "addons" && <ScreenBoundary screen="addons"><AddonsScreen /></ScreenBoundary>}
+            {section === "settings" && <ScreenBoundary screen="settings"><SettingsScreen /></ScreenBoundary>}
           </>
         )}
       </section>
@@ -282,13 +261,12 @@ export function AppShell() {
         // Add-to-Home-Screen tip it normally hosts renders on its own.
         <HomeScreenTip playerOpen={false} />
       )}
-      {musicUsed && !kidsProfile && !guest && <ScreenBoundary screen="music-player"><MusicHost /></ScreenBoundary>}
+      {musicUsed && !kidsProfile && <ScreenBoundary screen="music-player"><MusicHost /></ScreenBoundary>}
       <ExternalPlaybackPrompt />
-      {!kidsProfile && !guest && <SportsReminderHost />}
-      {!kidsProfile && !guest && <SportsLiveHost />}
+      {!kidsProfile && <SportsReminderHost />}
+      {!kidsProfile && <SportsLiveHost />}
       <MediaContextMenu />
-      {kidsProfile && <KidsStarterRows />}
-      {!guest && <PremiumUsage />}
+      <PremiumUsage />
       <BackHandler />
       <Toast />
     </main>

@@ -99,6 +99,8 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
   { section: "metadata", label: "TVDB v4 API key", id: "tvdb-key", keywords: "byok", scope: "browser" },
 
   { section: "appearance", label: "Accent color", id: "accent", keywords: "theme colour", scope: "all" },
+  { section: "appearance", label: "Look", id: "look", keywords: "liquid glass theme style translucent", scope: "all" },
+  { section: "appearance", label: "Font", id: "ui-font", keywords: "typeface inter sf pro text", scope: "all" },
   { section: "appearance", label: "Pure black background", id: "oled", keywords: "oled dark", scope: "all" },
   { section: "appearance", label: "Card style", id: "card-layout", keywords: "poster landscape wide layout", scope: "all" },
   { section: "appearance", label: "Clock format", id: "clock", keywords: "12-hour 24-hour time", scope: "all" },

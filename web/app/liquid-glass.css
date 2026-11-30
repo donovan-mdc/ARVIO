@@ -1,0 +1,296 @@
+/* ============ Liquid Glass appearance ============
+   Settings > Home and appearance > Look > Liquid Glass sets
+   html[data-appearance="liquid-glass"]. Inspired by Apple's Liquid Glass
+   material: translucent capsules and panels that blur and saturate what is
+   behind them, a bright specular rim along the top edge, soft depth, and a
+   brighter "lens" for the focused or active control.
+
+   Engines without backdrop-filter (LG webOS 4.x / Chromium 53, older TV
+   browsers) get the same shapes, rims and highlights over a denser tint so
+   text stays legible (see the @supports block at the end). */
+
+html[data-appearance="liquid-glass"] {
+  --lq-tint: rgba(255, 255, 255, 0.075);
+  --lq-tint-strong: rgba(255, 255, 255, 0.16);
+  --lq-base: rgba(22, 24, 30, 0.42);
+  --lq-base-panel: rgba(18, 20, 26, 0.5);
+  --lq-rim: rgba(255, 255, 255, 0.26);
+  --lq-rim-soft: rgba(255, 255, 255, 0.1);
+  --lq-specular: radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+  --lq-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0.035));
+  --lq-depth: 0 10px 34px rgba(0, 0, 0, 0.34), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --lq-edges: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --lq-blur: blur(26px) saturate(185%) brightness(1.06);
+  --lq-panel-radius: 26px;
+}
+
+/* ---- Navigation bar: a floating glass capsule ---- */
+html[data-appearance="liquid-glass"] .sidebar,
+html[data-appearance="liquid-glass"] .sidebar.is-scrolled {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-appearance="liquid-glass"] .sidebar nav,
+html[data-appearance="liquid-glass"] .mobile-bottom-nav {
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--lq-rim-soft);
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-base);
+  box-shadow: var(--lq-edges), var(--lq-depth);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+
+/* ---- Capsule controls ---- */
+html[data-appearance="liquid-glass"] .icon-button,
+html[data-appearance="liquid-glass"] .settings-gear,
+html[data-appearance="liquid-glass"] .pill,
+html[data-appearance="liquid-glass"] .secondary,
+html[data-appearance="liquid-glass"] .text-button,
+html[data-appearance="liquid-glass"] .rail-arrow,
+html[data-appearance="liquid-glass"] .chips span,
+html[data-appearance="liquid-glass"] .hero-meta > span,
+html[data-appearance="liquid-glass"] .episode-chip,
+html[data-appearance="liquid-glass"] .player-quality,
+html[data-appearance="liquid-glass"] .details-drawer .detail-back,
+html[data-appearance="liquid-glass"] .st-nav-item,
+html[data-appearance="liquid-glass"] .context-menu-action-btn {
+  border: 1px solid var(--lq-rim-soft);
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-tint);
+  box-shadow: var(--lq-edges), 0 4px 16px rgba(0, 0, 0, 0.22);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .settings-gear,
+html[data-appearance="liquid-glass"] .icon-button,
+html[data-appearance="liquid-glass"] .rail-arrow,
+html[data-appearance="liquid-glass"] .pill,
+html[data-appearance="liquid-glass"] .secondary,
+html[data-appearance="liquid-glass"] .text-button {
+  border-radius: 999px;
+}
+
+/* The lens: active / focused controls brighten and lift. */
+html[data-appearance="liquid-glass"] .nav-item.is-active,
+html[data-appearance="liquid-glass"] .nav-item:focus-visible,
+html[data-appearance="liquid-glass"] .icon-button:focus-visible,
+html[data-appearance="liquid-glass"] .settings-gear:focus-visible,
+html[data-appearance="liquid-glass"] .pill:focus-visible,
+html[data-appearance="liquid-glass"] .secondary:focus-visible,
+html[data-appearance="liquid-glass"] .text-button:focus-visible,
+html[data-appearance="liquid-glass"] .rail-arrow:focus-visible,
+html[data-appearance="liquid-glass"] .st-nav-item:focus-visible,
+html[data-appearance="liquid-glass"] .context-menu-action-btn:focus-visible {
+  color: #fff;
+  border-color: var(--lq-rim);
+  background: radial-gradient(130% 120% at 30% 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%), var(--lq-sheen), var(--lq-tint-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 -8px 18px rgba(255, 255, 255, 0.05), 0 8px 26px rgba(0, 0, 0, 0.32), 0 0 22px rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+html[data-appearance="liquid-glass"] .nav-item:focus-visible,
+html[data-appearance="liquid-glass"] .icon-button:focus-visible,
+html[data-appearance="liquid-glass"] .settings-gear:focus-visible,
+html[data-appearance="liquid-glass"] .rail-arrow:focus-visible {
+  transform: scale(1.06);
+}
+/* Primary actions stay solid (the accent), with glass edges. */
+html[data-appearance="liquid-glass"] .primary {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- Panels, sheets and dialogs ---- */
+html[data-appearance="liquid-glass"] .source-setup-card,
+html[data-appearance="liquid-glass"] .player-side-panel,
+html[data-appearance="liquid-glass"] .music-menu,
+html[data-appearance="liquid-glass"] .music-bar,
+html[data-appearance="liquid-glass"] .toast,
+html[data-appearance="liquid-glass"] .login-card,
+html[data-appearance="liquid-glass"] .member-notice,
+html[data-appearance="liquid-glass"] .profile-dialog,
+html[data-appearance="liquid-glass"] .option-sheet,
+html[data-appearance="liquid-glass"] .settings-panel,
+html[data-appearance="liquid-glass"] .player-controls,
+html[data-appearance="liquid-glass"] .mobile-header {
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: var(--lq-panel-radius);
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-base-panel);
+  box-shadow: var(--lq-edges), 0 24px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .mobile-header { border-radius: 0 0 var(--lq-panel-radius) var(--lq-panel-radius); }
+html[data-appearance="liquid-glass"] .player-controls { border-radius: 32px; }
+
+/* ---- Cards: a glass rim and a sliding specular highlight on focus ---- */
+html[data-appearance="liquid-glass"] .media-card,
+html[data-appearance="liquid-glass"] .custom-collection-tile {
+  border-radius: 20px;
+  border-color: var(--lq-rim-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+html[data-appearance="liquid-glass"] .media-card img,
+html[data-appearance="liquid-glass"] .custom-collection-tile img { border-radius: 19px 19px 0 0; }
+html[data-appearance="liquid-glass"] .media-card:focus-visible,
+html[data-appearance="liquid-glass"] .custom-collection-tile:focus-visible {
+  border-color: var(--lq-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 3px rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 34px rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+/* ---- Live TV: glass sidebar, chips and guide controls ---- */
+html[data-appearance="liquid-glass"] .tv-guide-workspace .livetv-cats {
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-base-panel);
+  box-shadow: var(--lq-edges);
+  border-radius: 0 var(--lq-panel-radius) var(--lq-panel-radius) 0;
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .livetv-search,
+html[data-appearance="liquid-glass"] .livetv-chipbtn,
+html[data-appearance="liquid-glass"] .livetv-view-toggle,
+html[data-appearance="liquid-glass"] .guide-window-controls button,
+html[data-appearance="liquid-glass"] .guide-window-controls select,
+html[data-appearance="liquid-glass"] .livetv-list-head > button {
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: 999px;
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-tint);
+  box-shadow: var(--lq-edges), 0 4px 16px rgba(0, 0, 0, 0.22);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .livetv-cats button {
+  border-radius: 999px;
+}
+html[data-appearance="liquid-glass"] .livetv-cats button.is-active,
+html[data-appearance="liquid-glass"] .livetv-cats button:focus-visible,
+html[data-appearance="liquid-glass"] .livetv-chipbtn:focus-visible,
+html[data-appearance="liquid-glass"] .guide-window-controls button:focus-visible {
+  color: #fff;
+  border-color: var(--lq-rim);
+  background: radial-gradient(130% 120% at 30% 0%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%), var(--lq-sheen), var(--lq-tint-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+html[data-appearance="liquid-glass"] .livetv-guide-channel,
+html[data-appearance="liquid-glass"] .livetv-guide-block {
+  border-radius: 14px;
+  background-image: var(--lq-sheen);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---- Search ---- */
+html[data-appearance="liquid-glass"] .search-hero {
+  background: radial-gradient(ellipse at 72% 0, rgba(255, 255, 255, 0.08), transparent 42%), linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.6) 68%, transparent) !important;
+}
+html[data-appearance="liquid-glass"] .search-hero input,
+html[data-appearance="liquid-glass"] .search-icon-shell {
+  border: 1px solid var(--lq-rim-soft);
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-tint);
+  box-shadow: var(--lq-edges), var(--lq-depth);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .search-hero input:focus {
+  border-color: var(--lq-rim);
+  background: radial-gradient(130% 120% at 20% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%), var(--lq-sheen), var(--lq-tint-strong);
+}
+html[data-appearance="liquid-glass"] .search-chip,
+html[data-appearance="liquid-glass"] .search-type,
+html[data-appearance="liquid-glass"] .search-pagination button {
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: 999px;
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-tint);
+  box-shadow: var(--lq-edges), 0 4px 16px rgba(0, 0, 0, 0.22);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+
+/* ---- Library ---- */
+html[data-appearance="liquid-glass"] .oled-library-toolbar nav,
+html[data-appearance="liquid-glass"] .oled-library-actions {
+  padding: 5px;
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: 999px;
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-base);
+  box-shadow: var(--lq-edges), var(--lq-depth);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .oled-library-toolbar button,
+html[data-appearance="liquid-glass"] .oled-list-breadcrumb button,
+html[data-appearance="liquid-glass"] .oled-source-nav button { border-radius: 999px; }
+html[data-appearance="liquid-glass"] .oled-source-nav,
+html[data-appearance="liquid-glass"] .watchlist-empty,
+html[data-appearance="liquid-glass"] .oled-dialog {
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: var(--lq-panel-radius);
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-base-panel);
+  box-shadow: var(--lq-edges), 0 24px 60px rgba(0, 0, 0, 0.4);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .oled-source-nav { padding: 10px; }
+
+/* ---- Music ---- */
+html[data-appearance="liquid-glass"] .music-panel,
+html[data-appearance="liquid-glass"] .music-queue {
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: var(--lq-panel-radius);
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-base-panel);
+  box-shadow: var(--lq-edges), 0 24px 60px rgba(0, 0, 0, 0.4);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .music-search,
+html[data-appearance="liquid-glass"] .music-segmented,
+html[data-appearance="liquid-glass"] .music-tabs,
+html[data-appearance="liquid-glass"] .music-pill,
+html[data-appearance="liquid-glass"] .music-icon-btn,
+html[data-appearance="liquid-glass"] .music-form input,
+html[data-appearance="liquid-glass"] .music-form select,
+html[data-appearance="liquid-glass"] .music-inline-form input {
+  border: 1px solid var(--lq-rim-soft);
+  border-radius: 999px;
+  background: var(--lq-specular), var(--lq-sheen), var(--lq-tint);
+  box-shadow: var(--lq-edges), 0 4px 16px rgba(0, 0, 0, 0.22);
+  backdrop-filter: var(--lq-blur);
+  -webkit-backdrop-filter: var(--lq-blur);
+}
+html[data-appearance="liquid-glass"] .music-primary {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+html[data-appearance="liquid-glass"] .music-segmented button.is-on,
+html[data-appearance="liquid-glass"] .music-tabs button.is-on,
+html[data-appearance="liquid-glass"] .oled-library-toolbar [aria-current],
+html[data-appearance="liquid-glass"] .oled-source-nav button[aria-current],
+html[data-appearance="liquid-glass"] .search-chip.is-set,
+html[data-appearance="liquid-glass"] .search-chip:focus-visible,
+html[data-appearance="liquid-glass"] .music-pill:focus-visible,
+html[data-appearance="liquid-glass"] .music-icon-btn:focus-visible,
+html[data-appearance="liquid-glass"] .oled-library-toolbar button:focus-visible,
+html[data-appearance="liquid-glass"] .oled-source-nav button:focus-visible {
+  color: #fff;
+  border-color: var(--lq-rim);
+  background: radial-gradient(130% 120% at 30% 0%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%), var(--lq-sheen), var(--lq-tint-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+html[data-appearance="liquid-glass"] .music-card .music-cover,
+html[data-appearance="liquid-glass"] .music-tile {
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- No backdrop blur (webOS 4.x and other older engines) ----
+   Without blur the glass would read as a faint smear over busy artwork, so
+   the same layers sit on a denser tint. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-appearance="liquid-glass"] {
+    --lq-base: rgba(30, 33, 40, 0.82);
+    --lq-base-panel: rgba(24, 26, 32, 0.9);
+    --lq-tint: rgba(46, 49, 58, 0.78);
+    --lq-tint-strong: rgba(92, 96, 108, 0.72);
+  }
+}

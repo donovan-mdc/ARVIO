@@ -17,3 +17,11 @@ public/distribution-sources/
 # bundled avatar/static image assets the web app needs at runtime.
 !public/avatars/*.png
 !public/**/*.png
+
+# User-supplied SF Pro font files (Apple licence: never commit)
+fonts/sf-pro/*.otf
+fonts/sf-pro/*.ttf
+fonts/sf-pro/*.woff*
+
+# webOS TV build output (webos/legacy/build.mjs)
+public/legacy-tv/
