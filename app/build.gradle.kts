@@ -140,7 +140,10 @@ android {
         // emulator support with -PincludeX86Abis=true without changing this file.
         ndk {
             abiFilters += buildList {
-                addAll(listOf("armeabi-v7a", "arm64-v8a"))
+                // TV-port build: Chromecast with Google TV (sabrina) runs a 32-bit userland,
+                // so ship armeabi-v7a only (much smaller APK). -PincludeArm64=true adds arm64.
+                add("armeabi-v7a")
+                if (project.findProperty("includeArm64")?.toString() == "true") add("arm64-v8a")
                 if (includeX86Abis) {
                     addAll(listOf("x86", "x86_64"))
                 }
