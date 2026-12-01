@@ -7,8 +7,8 @@ function envValue(value: string | undefined, fallback = "") {
 export async function GET(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const netlifyBackendUrl = (
-    process.env.NEXT_PUBLIC_NETLIFY_BACKEND_URL ??
-    process.env.NETLIFY_BACKEND_URL ??
+    process.env.NEXT_PUBLIC_NETLIFY_BACKEND_URL ||
+    process.env.NETLIFY_BACKEND_URL ||
     "https://auth.arvio.tv/.netlify/functions"
   ).replace(/\/+$/, "");
   const appAnonKey = envValue(process.env.APP_ANON_KEY, envValue(process.env.NEXT_PUBLIC_ARVIO_APP_ANON_KEY, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""));

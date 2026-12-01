@@ -27,7 +27,7 @@ await build({
 // Server settings: the same .env.local the TV build used (TMDB key, client ids).
 const envSrc = [path.join(web, ".env.local"), path.join(web, ".env.selfhost.example")].find((f) => fs.existsSync(f));
 let env = envSrc ? fs.readFileSync(envSrc, "utf8") : "";
-env = env.split(/\r?\n/).filter((l) => !/^(NEXT_PUBLIC_LEGACY_TV|NEXT_PUBLIC_SELF_HOSTED|ALLOW_PRIVATE_PROXY|PORT|HOST)=/.test(l)).join("\n");
+env = env.split(/\r?\n/).filter((l) => !/^(NEXT_PUBLIC_LEGACY_TV|NEXT_PUBLIC_SELF_HOSTED|ALLOW_PRIVATE_PROXY|PORT|HOST)=/.test(l) && !/^\s*[A-Z0-9_]+\s*=\s*$/.test(l)).join("\n");
 // ARVIO Cloud: the server proxies cloud sign-in and TMDB through ARVIO's backend.
 for (const [k, v] of Object.entries(cloud)) if (k !== "NEXT_PUBLIC_SELF_HOSTED" && v) env += `\n${k}=${v}`;
 fs.writeFileSync(path.join(dist, "server.env"), `${env}\nALLOW_PRIVATE_PROXY=true\n`);

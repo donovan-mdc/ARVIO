@@ -50,7 +50,9 @@ function loadEnv(file: string) {
   if (!fs.existsSync(file)) return;
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, "$2");
+    // An empty value (a blank line in .env.local) must not block a later, real one.
+    const value = m ? m[2].replace(/^(['"])(.*)\1$/, "$2") : "";
+    if (m && value && !process.env[m[1]]) process.env[m[1]] = value;
   }
 }
 loadEnv(path.join(ROOT, "server.env"));
