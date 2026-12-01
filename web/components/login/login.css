@@ -260,3 +260,23 @@ a.login-submit {
   border-radius: 12px;
 }
 .login-input:focus { outline: none; border-color: #fff; background: rgba(255, 255, 255, 0.14); }
+
+.login-show-password {
+  display: inline-block;
+  align-self: flex-start;
+  margin: -4px 0 4px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.login-show-password svg { vertical-align: -3px; margin-right: 6px; }
+.login-show-password:focus, .login-show-password:hover, .login-show-password[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}

@@ -4,7 +4,7 @@ import "./login.css";
 
 
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { hasNetlifyBackendConfig, hasSupabaseConfig, getAuthPortalUrl } from "@/lib/config";
 import { capturePremiumAttribution } from "@/lib/premiumAnalytics";
 import { useAppPick } from "@/lib/store";
@@ -23,16 +23,20 @@ function TvLoginScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const submit = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
     if (busy) return;
     setError("");
     setBusy(true);
     try {
-      await signIn(email, password, "sign-in");
+      await signIn(email.trim().toLowerCase(), password, "sign-in");
       backToProfiles();
     } catch (err) {
-      setError(err instanceof Error ? err.message : translateUi("Could not sign in."));
+      const message = err instanceof Error ? err.message : "";
+      setError(/unauthori[sz]ed|invalid|credential|401/i.test(message)
+        ? translateUi("Wrong email or password. Turn on Show password to check what you typed.")
+        : message || translateUi("Could not sign in."));
     } finally {
       setBusy(false);
     }
@@ -52,8 +56,10 @@ function TvLoginScreen() {
         </div>
         <form className="login-card" onSubmit={submit}>
           <p className="login-card-title">{translateUi("Sign in to continue")}</p>
-          <input className="login-input" type="email" autoComplete="username" placeholder={translateUi("Email")} enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-          <input className="login-input" type="password" autoComplete="current-password" placeholder={translateUi("Password")} enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input className="login-input" type="email" autoComplete="username" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder={translateUi("Email")} enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          <input className="login-input" type={showPassword ? "text" : "password"} autoComplete="current-password" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder={translateUi("Password")} enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button type="button" className="login-show-password" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />} {translateUi(showPassword ? "Hide password" : "Show password")}</button>
           {error && <p className="login-error" role="alert">{error}</p>}
           <button type="submit" className="primary login-submit" disabled={busy || !email.trim() || !password}>
             {translateUi(busy ? "Signing in…" : "Sign In with ARVIO Cloud")}</button>
