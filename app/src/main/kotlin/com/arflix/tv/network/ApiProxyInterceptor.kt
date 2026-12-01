@@ -26,7 +26,9 @@ class ApiProxyInterceptor : Interceptor {
                 // TMDB browsing is very high-volume. Proxy it only when the
                 // build explicitly opts in; otherwise use the direct API key
                 // and OkHttp cache to avoid runaway Function billing.
-                if (BuildConfig.ENABLE_TMDB_EDGE_PROXY) {
+                // Builds without their own TMDB key (Constants.TMDB_API_KEY blank) would get
+                // 401 on every call and leave every Home row spinning; use ARVIO's proxy.
+                if (BuildConfig.ENABLE_TMDB_EDGE_PROXY || Constants.TMDB_API_KEY.isBlank()) {
                     val proxyRequest = rewriteForTmdbProxy(originalRequest) ?: originalRequest
                     chain.proceed(proxyRequest)
                 } else {

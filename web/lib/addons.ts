@@ -1,4 +1,5 @@
 import { addonServesOwnMeta, nativeStreamTarget } from "./addonNative";
+import { isPureTorrentId, torrentIdStream } from "./torrentIds";
 import { isYouTubeItem, youTubeStreams } from "./youtubeCollection";
 import { jsonRequest, proxiedUrl } from "./http";
 import { hasResolverConfig } from "./config";
@@ -342,8 +343,24 @@ export async function getStreamsProgressive(
   const native = await nativeStreamTarget(item, season, episode);
   if (native) {
     if (!native.ids.length) return [];
-    const owners = addons.filter((addon) => addonServesOwnMeta(addon, native.requestType, native.metaId));
-    return getBrowserStreamsProgressive(owners, item, season, episode, onUpdate, native.ids, native.requestType);
+    // A torrent id plays as itself; an addon-prefixed one asks its addon first.
+    const torrent = torrentIdStream(native.ids[0], item.title);
+    if (torrent && isPureTorrentId(native.ids[0])) {
+      onUpdate?.([torrent], [torrent]);
+      return [torrent];
+    }
+    const owners = addons.filter((addon) => addonServesOwnMeta(addon, native.requestType, native.metaId)
+      || (torrent !== null && addon.id === native.addonId && addon.enabled !== false));
+    if (!owners.length && torrent) {
+      onUpdate?.([torrent], [torrent]);
+      return [torrent];
+    }
+    const found = await getBrowserStreamsProgressive(owners, item, season, episode, onUpdate, native.ids, native.requestType);
+    if (!found.length && torrent) {
+      onUpdate?.([torrent], [torrent]);
+      return [torrent];
+    }
+    return found;
   }
   if (hasResolverConfig()) {
     // Two lookups run side by side (this browser and the relay). Each progress

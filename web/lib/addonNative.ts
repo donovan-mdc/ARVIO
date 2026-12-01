@@ -235,7 +235,7 @@ export async function nativeStreamTarget(item: MediaItem, season?: number, episo
   const entry = entries().get(item.id);
   if (!entry) return null;
   // requestType: what the owning addon's /stream answers to ("tv" for a live channel).
-  const target = { metaId: entry.metaId, type: entry.type, requestType: entry.addonType || entry.type };
+  const target = { metaId: entry.metaId, addonId: entry.addonId, type: entry.type, requestType: entry.addonType || entry.type };
   if (entry.type === "movie") return { ...target, ids: [entry.metaId] };
   if (!season || !episode) return { ...target, ids: [] as string[] };
   const meta = await loadMeta(item.id, entry);
