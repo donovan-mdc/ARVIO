@@ -90,6 +90,21 @@ function isTextTarget(target: EventTarget | null): boolean {
   );
 }
 
+// On a TV remote there is no Tab key, so a single-line field must let the arrows
+// out: Up/Down always leave it (a one-line caret has nowhere to go), Left/Right
+// leave once the caret sits at that end. Text areas keep every arrow.
+function arrowLeavesTextField(el: HTMLElement, direction: string): boolean {
+  if (!isTvMode() || el.tagName !== "INPUT") return false;
+  if (direction === "up" || direction === "down") return true;
+  const input = el as HTMLInputElement;
+  let start: number | null = null;
+  let end: number | null = null;
+  try { start = input.selectionStart; end = input.selectionEnd; } catch { return false; }
+  if (start === null || end === null) return input.value.length === 0;
+  if (start !== end) return false;
+  return direction === "left" ? start === 0 : end === input.value.length;
+}
+
 const TYPEABLE_INPUTS = new Set(["", "text", "search", "url", "email", "password", "tel", "number"]);
 
 /** Inputs the on-screen keyboard can type into. */
@@ -439,7 +454,7 @@ function onKeyDown(event: KeyboardEvent) {
   // so for them spatial navigation is the only way OUT of a field.
   if (event.isTrusted && isTextTarget(event.target)) {
     const isSelect = (event.target as HTMLElement).tagName === "SELECT";
-    if (!isSelect) return;
+    if (!isSelect && !arrowLeavesTextField(event.target as HTMLElement, direction)) return;
     if (!isTvMode() && (direction === "up" || direction === "down")) return;
   }
   // Key-driven navigation: light up hover-equivalent focus styling.

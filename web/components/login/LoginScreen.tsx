@@ -52,8 +52,8 @@ function TvLoginScreen() {
         </div>
         <form className="login-card" onSubmit={submit}>
           <p className="login-card-title">{translateUi("Sign in to continue")}</p>
-          <input className="login-input" type="email" autoComplete="username" placeholder={translateUi("Email")} value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-          <input className="login-input" type="password" autoComplete="current-password" placeholder={translateUi("Password")} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input className="login-input" type="email" autoComplete="username" placeholder={translateUi("Email")} enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          <input className="login-input" type="password" autoComplete="current-password" placeholder={translateUi("Password")} enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <p className="login-error" role="alert">{error}</p>}
           <button type="submit" className="primary login-submit" disabled={busy || !email.trim() || !password}>
             {translateUi(busy ? "Signing in…" : "Sign In with ARVIO Cloud")}</button>
