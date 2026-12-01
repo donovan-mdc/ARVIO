@@ -13,7 +13,9 @@ import "./crypto";
 import "./intl";
 import "./legacy-css-runtime";
 import { installScrollIntoView } from "./scroll-into-view";
+import { installTvPerformance } from "./perf";
 
 if (typeof window.ResizeObserver !== "function") window.ResizeObserver = JuggleResizeObserver;
 smoothscroll.polyfill();
 installScrollIntoView(); // after smoothscroll: it only handles the boolean/top-aligned form
+installTvPerformance(); // last: wraps the scroll methods installed above
