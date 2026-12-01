@@ -293,12 +293,14 @@ export function useProfileActions(store: StoreCore & Pick<ReturnType<typeof useR
 
   const goToLogin = useCallback(() => {
     if (config.selfHosted) { setView("profiles"); return; }
+    // LG TV build: Chromium 53 can't run the auth portal, so sign in in-app.
+    if (process.env.NEXT_PUBLIC_TV_ONLY === "true") { setView("login"); return; }
     if (typeof window !== "undefined") {
       const redirectUri = partnerLoginRedirect(window.location.origin, window.location.search);
       const portalUrl = getAuthPortalUrl();
       window.location.href = `${portalUrl}?redirect_uri=${encodeURIComponent(redirectUri)}`;
     }
-  }, []);
+  }, [setView]);
   const backToProfiles = useCallback(() => setView("profiles"), []);
   return { persistProfiles, selectProfile, createProfile, updateProfileAction, deleteProfileAction, switchProfile, goToLogin, backToProfiles };
 }

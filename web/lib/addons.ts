@@ -4,7 +4,7 @@ import { jsonRequest, proxiedUrl } from "./http";
 import { hasResolverConfig } from "./config";
 import { getResolverStreamsProgressive } from "./resolver";
 import { loadStored, saveStored } from "./storage";
-import { torrServerStreamUrl } from "./torrserver";
+import { normalizeInfoHash, torrentLinkFor, torrServerStreamUrl } from "./torrserver";
 import { isBrowserPlayableStream, isIosPlayableStream } from "./streamCompatibility";
 import { isInformationalAddonStream } from "./addonStreamInfo";
 import type { AddonCatalog, InstalledAddon, MediaItem, StreamSource, SubtitleTrack } from "./types";
@@ -582,8 +582,12 @@ function normalizeStream(stream: RawStream, addon: InstalledAddon): StreamSource
   const text = [title, name, description, size].filter(Boolean).join(" ");
   // P2P: torrent addons return an infoHash and no url. With a TorrServer set
   // (Settings > Devices), it streams the torrent to the player over plain HTTP.
-  const torrUrl = streamUrl(stream) ? null : torrServerStreamUrl(stream.infoHash, stream.fileIdx, streamText(stream.behaviorHints?.filename));
-  const url = streamUrl(stream) ?? torrUrl;
+  // Also magnet links, bare hashes (hex or base32) and .torrent URLs given as the url.
+  const direct = streamUrl(stream);
+  const torrentLink = torrentLinkFor(stream);
+  const isTorrentFile = Boolean(direct && torrentLink === direct);
+  const torrUrl = direct && !isTorrentFile ? null : torrServerStreamUrl(torrentLink, stream.fileIdx, streamText(stream.behaviorHints?.filename));
+  const url = isTorrentFile ? torrUrl : direct ?? torrUrl;
   const normalized: StreamSource = {
     source: name ?? title ?? addonName,
     addonName,
@@ -592,12 +596,12 @@ function normalizeStream(stream: RawStream, addon: InstalledAddon): StreamSource
     size: size ?? sizeLabel(stream.sizeBytes ?? stream.behaviorHints?.videoSize ?? null),
     sizeBytes: stream.sizeBytes ?? stream.behaviorHints?.videoSize ?? null,
     url,
-    infoHash: stream.infoHash ?? null,
+    infoHash: normalizeInfoHash(stream.infoHash) ?? stream.infoHash ?? null,
     fileIdx: stream.fileIdx ?? null,
     behaviorHints: {
       ...(stream.behaviorHints ?? {}),
       filename: streamText(stream.behaviorHints?.filename) ?? null,
-      notWebReady: !url && Boolean(stream.infoHash || stream.ytId || stream.behaviorHints?.videoHash),
+      notWebReady: !url && Boolean(torrentLink || stream.infoHash || stream.ytId || stream.behaviorHints?.videoHash),
       ...(torrUrl ? { torrServer: true } : {})
     },
     subtitles: stream.subtitles ?? [],

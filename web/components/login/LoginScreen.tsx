@@ -11,6 +11,59 @@ import { useAppPick } from "@/lib/store";
 import { partnerLoginRedirect } from "@/lib/partnerLinks";
 
 export function LoginScreen() {
+  // LG TV build: Chromium 53 can't load the auth portal; sign in with email and password here.
+  if (process.env.NEXT_PUBLIC_TV_ONLY === "true") return <TvLoginScreen />;
+  return <PortalLoginScreen />;
+}
+
+function TvLoginScreen() {
+  const translateUi = useTranslation();
+  const { backToProfiles, cloudLoginRequired, signIn } = useAppPick("backToProfiles", "cloudLoginRequired", "signIn");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    setBusy(true);
+    try {
+      await signIn(email, password, "sign-in");
+      backToProfiles();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : translateUi("Could not sign in."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <main className="login-shell">
+      {!cloudLoginRequired && (
+        <button type="button" className="login-back" onClick={backToProfiles} aria-label={translateUi("Back")}><ArrowLeft size={20} /> {translateUi(" Back")}</button>
+      )}
+      <div className="login-hero">
+        <div className="login-copy">
+          <div className="login-brand-lockup">
+            <img src="/arvio-logo.svg" alt="" className="login-brand-logo" />
+            <img src="/arvio-wordmark.svg" alt="ARVIO" className="login-wordmark" />
+          </div>
+          <p className="login-sub">{translateUi("Use your ARVIO Cloud account to sync profiles, continue watching, Trakt activity, addons, catalogs, and playback settings across devices.")}</p>
+        </div>
+        <form className="login-card" onSubmit={submit}>
+          <p className="login-card-title">{translateUi("Sign in to continue")}</p>
+          <input className="login-input" type="email" autoComplete="username" placeholder={translateUi("Email")} value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          <input className="login-input" type="password" autoComplete="current-password" placeholder={translateUi("Password")} value={password} onChange={(e) => setPassword(e.target.value)} />
+          {error && <p className="login-error" role="alert">{error}</p>}
+          <button type="submit" className="primary login-submit" disabled={busy || !email.trim() || !password}>
+            {translateUi(busy ? "Signing in…" : "Sign In with ARVIO Cloud")}</button>
+        </form>
+      </div>
+    </main>
+  );
+}
+
+function PortalLoginScreen() {
   const translateUi = useTranslation();
   const { backToProfiles, cloudLoginRequired } = useAppPick("backToProfiles", "cloudLoginRequired");
   const cloudConfigured = hasNetlifyBackendConfig() || hasSupabaseConfig();

@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { cloudEnv } from "../cloud.mjs";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -22,7 +23,7 @@ const npmRun = (args, cwd, env) => npm ? run(process.execPath, [npm, ...args], c
 // Route handlers and dev pages can't be exported; "_" folders are private in the app router.
 const hidden = [["app/api", "app/_api"], ["app/dev", "app/_dev"]].map(([a, b]) => [path.join(web, a), path.join(web, b)]);
 const env = {
-  ARVIO_TV_EXPORT: "true", NEXT_PUBLIC_LEGACY_TV: "true", NEXT_PUBLIC_SELF_HOSTED: "true",
+  ARVIO_TV_EXPORT: "true", NEXT_PUBLIC_LEGACY_TV: "true", ...cloudEnv(),
   NEXT_PUBLIC_TV_ONLY: "true", NEXT_TELEMETRY_DISABLED: "1",
   NODE_OPTIONS: process.env.NODE_OPTIONS || "--max-old-space-size=6144",
 };
