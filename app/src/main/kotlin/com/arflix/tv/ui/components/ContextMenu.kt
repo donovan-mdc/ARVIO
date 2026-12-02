@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassPanel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -178,7 +179,7 @@ fun ContextMenu(
                     modifier = Modifier
                         .padding(top = 110.dp)
                         .width(360.dp)
-                        .background(BackgroundElevated, RoundedCornerShape(8.dp))
+                        .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 8.dp), BackgroundElevated, fillAlpha = 0.82f, elevation = 16.dp)
                         .padding(20.dp),
                     horizontalAlignment = Alignment.Start
                 ) {

@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.player.tv
 
+import com.arflix.tv.ui.glass.glassPanel
+import com.arflix.tv.ui.glass.glassRimOverlay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -128,7 +130,10 @@ fun TvPlayerControls(
 ) {
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn(androidx.compose.animation.core.tween(150)),
+        enter = if (com.arflix.tv.ui.glass.LocalLiquidGlass.current && !com.arflix.tv.ui.glass.LocalReduceMotion.current)
+            fadeIn(androidx.compose.animation.core.tween(220)) +
+                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260)) { it / 12 }
+            else fadeIn(androidx.compose.animation.core.tween(150)),
         exit = fadeOut(androidx.compose.animation.core.tween(200)),
         modifier = modifier
     ) {
@@ -193,21 +198,31 @@ fun TvPlayerControls(
             }
 
             // Bottom Controls Section (Icons + Trackbar)
+            val glassControls = com.arflix.tv.ui.glass.LocalLiquidGlass.current
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.0f to Color.Transparent,
-                                0.3f to Color.Black.copy(alpha = 0.2f),
-                                1.0f to Color.Black.copy(alpha = 0.7f)
+                    .then(
+                        if (glassControls) Modifier
+                            // Glass controls bar over video: gradients + alpha only, never a blur.
+                            .padding(start = 28.dp, end = 28.dp, bottom = 20.dp)
+                            .glassPanel(RoundedCornerShape(30.dp), Color.Transparent, fillAlpha = 0.46f, elevation = 12.dp)
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 16.dp, bottom = 16.dp)
+                        else Modifier
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0.0f to Color.Transparent,
+                                        0.3f to Color.Black.copy(alpha = 0.2f),
+                                        1.0f to Color.Black.copy(alpha = 0.7f)
+                                    )
+                                )
                             )
-                        )
+                            .padding(horizontal = 48.dp)
+                            .padding(top = 24.dp, bottom = 24.dp)
                     )
-                    .padding(horizontal = 48.dp)
-                    .padding(top = 24.dp, bottom = 24.dp)
             ) {
                 // Icon buttons row
                 Row(
@@ -477,7 +492,10 @@ fun TvPlayerIconButton(
 ) {
     val btnAccent = LocalAccentColorOverride.current ?: Color.White
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) 1.15f else 1f, label = "iconScale")
+    val glassBtn = com.arflix.tv.ui.glass.LocalLiquidGlass.current
+    val scale by animateFloatAsState(if (focused) 1.15f else 1f,
+        if (glassBtn) com.arflix.tv.ui.glass.Glass.focusSpring(com.arflix.tv.ui.glass.LocalReduceMotion.current)
+        else androidx.compose.animation.core.spring(), label = "iconScale")
 
     Box(
         modifier = Modifier
@@ -508,7 +526,8 @@ fun TvPlayerIconButton(
             .background(
                 color = if (focused) btnAccent else Color.Transparent,
                 shape = CircleShape
-            ),
+            )
+            .then(if (glassBtn && focused) Modifier.glassRimOverlay(CircleShape) { 1f } else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Icon(

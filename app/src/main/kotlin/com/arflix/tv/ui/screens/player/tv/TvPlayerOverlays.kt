@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.player.tv
 
+import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -244,8 +245,8 @@ fun TvErrorOverlay(
             Column(
                 modifier = Modifier
                     .width(480.dp)
-                    .background(BackgroundElevated, RoundedCornerShape(16.dp))
-                    .border(1.dp, accentColor.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                    .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 28.dp else 16.dp), BackgroundElevated,
+                        accentColor.copy(alpha = 0.3f), fillAlpha = 0.84f, elevation = 16.dp)
                     .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -191,7 +192,8 @@ internal fun HomeCardMenu(
             val cardOnLeft = remember(opened[0], screenWidth) {
                 placeCardMenu(opened[0], with(density) { CARD_MENU_WIDTH.roundToPx() }, 0, screenWidth, screenHeight, gap, margin).cardOnLeft
             }
-            val shape = RoundedCornerShape(14.dp)
+            val glassMenu = com.arflix.tv.ui.glass.LocalLiquidGlass.current
+            val shape = RoundedCornerShape(if (glassMenu) 24.dp else 14.dp)
             Column(
                 Modifier
                     .layout { measurable, constraints ->
@@ -207,9 +209,9 @@ internal fun HomeCardMenu(
                         exit = ExitTransition.None
                     )
                     .width(CARD_MENU_WIDTH)
+                    // ARVIO+ Liquid Glass: the menu card is a glass panel (plain card with glass off).
+                    .glassPanel(shape, BackgroundElevated, fallbackBorder = Color.White.copy(alpha = 0.10f), fillAlpha = 0.82f, elevation = 16.dp)
                     .clip(shape)
-                    .background(BackgroundElevated)
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
             ) {
                 CardMenuHeader(title, item, logoUrl)
                 Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {

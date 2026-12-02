@@ -113,6 +113,7 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
         OkHttpProvider.init(this)
         // ARVIO+: the per-device P2P switch must be readable before anything lists sources.
         com.arflix.tv.p2p.P2pSettings.init(this)
+        com.arflix.tv.ui.glass.GlassSettings.init(this)
         com.arflix.tv.p2p.TorrServerEngine.init(this)
     }
 

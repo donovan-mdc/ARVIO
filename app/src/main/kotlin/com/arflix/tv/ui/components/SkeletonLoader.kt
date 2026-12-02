@@ -55,6 +55,8 @@ object ShimmerState {
 
     @Composable
     fun getShimmerBrush(): Brush {
+        // Liquid Glass: a softer, slower glassy sweep (static when system animations are off).
+        if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) return com.arflix.tv.ui.glass.glassShimmerBrush()
         val transition = rememberInfiniteTransition(label = "globalShimmer")
         val translateAnim by transition.animateFloat(
             initialValue = 0f,

@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.theme
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -125,11 +127,19 @@ fun ArvioTvTheme(
         LocalOledBlackBackground provides oledBlackBackground,
         LocalAccentColorOverride provides accentColor
     ) {
-        ProvideArvioSkin {
-            MaterialTheme(
-                colorScheme = colorScheme,
-                content = content
-            )
+        com.arflix.tv.ui.glass.ProvideLiquidGlass {
+            // Liquid Glass: larger, softer corners everywhere the skin's radius tokens are used.
+            val glassOn = com.arflix.tv.ui.glass.LocalLiquidGlass.current
+            val skinTokens = remember(glassOn) {
+                val d = com.arflix.tv.ui.skin.ArvioSkinTokens.defaults()
+                if (glassOn) d.copy(radius = com.arflix.tv.ui.skin.ArvioRadiusTokens(sm = 12.dp, md = 18.dp, lg = 26.dp)) else d
+            }
+            ProvideArvioSkin(tokens = skinTokens) {
+                MaterialTheme(
+                    colorScheme = colorScheme,
+                    content = content
+                )
+            }
         }
     }
 }

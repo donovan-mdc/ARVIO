@@ -2,6 +2,7 @@ package com.arflix.tv.navigation
 
 import com.arflix.tv.ui.theme.Motion
 
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -367,6 +368,9 @@ fun AppNavigation(
     com.arflix.tv.ui.components.PlayReviewPromptEffect(navController)
     val touchNav = com.arflix.tv.util.LocalDeviceType.current.isTouchDevice()
     val tvZoom = !touchNav && !com.arflix.tv.ui.theme.isLightMode()
+    // Liquid Glass (TV): screens fade and rise a few dp into place; none with animations off.
+    val glassNav = com.arflix.tv.ui.glass.LocalLiquidGlass.current && !touchNav
+    val navMotionOff = com.arflix.tv.ui.glass.LocalReduceMotion.current
     Box(Modifier.fillMaxSize()) {
     NavHost(
         navController = navController,
@@ -381,8 +385,12 @@ fun AppNavigation(
         enterTransition = {
             if (touchNav && !isTopLevelRoute(targetState.destination.route)) {
                 fadeIn(Motion.enter(Motion.STANDARD)) + androidx.compose.animation.scaleIn(Motion.enter(Motion.EMPHASIS), initialScale = 0.96f)
+            } else if (navMotionOff) {
+                EnterTransition.None
             } else if (tvZoom && targetState.destination.route == Screen.Details.route && initialState.destination.route != Screen.Player.route) {
                 fadeIn(Motion.enter(Motion.STANDARD)) + androidx.compose.animation.scaleIn(Motion.enter(Motion.EMPHASIS), initialScale = 0.96f)
+            } else if (glassNav) {
+                fadeIn(Motion.enter(300)) + androidx.compose.animation.slideInVertically(Motion.enter(340)) { it / 36 }
             } else fadeIn(Motion.enter(Motion.STANDARD))
         },
         exitTransition = {
@@ -393,6 +401,10 @@ fun AppNavigation(
         popEnterTransition = {
             if (touchNav && !isTopLevelRoute(initialState.destination.route)) {
                 fadeIn(Motion.enter(Motion.STANDARD)) + androidx.compose.animation.scaleIn(Motion.enter(Motion.EMPHASIS), initialScale = 1.02f)
+            } else if (navMotionOff) {
+                EnterTransition.None
+            } else if (glassNav) {
+                fadeIn(Motion.enter(280)) + androidx.compose.animation.slideInVertically(Motion.enter(320)) { -it / 48 }
             } else fadeIn(Motion.enter(Motion.STANDARD))
         },
         popExitTransition = {

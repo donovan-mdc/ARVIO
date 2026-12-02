@@ -239,6 +239,12 @@ internal fun TvGeneralSettingsRows(
                     55 -> SettingsRecomposeScope(placement) { SettingsToggleRow(stringResource(R.string.show_addon_stream_details),
                         stringResource(R.string.show_addon_stream_details_desc), showAddonStreamDetails,
                         focusedIndex == localIndex, onShowAddonStreamDetailsToggle, Modifier.settingsFocusSlot(localIndex)) }
+                    LIQUID_GLASS_ROW -> SettingsRecomposeScope(placement) {
+                        val glassEnabled by com.arflix.tv.ui.glass.GlassSettings.enabled.collectAsState()
+                        SettingsToggleRow(stringResource(R.string.liquid_glass),
+                            stringResource(R.string.liquid_glass_desc), glassEnabled,
+                            focusedIndex == localIndex, { com.arflix.tv.ui.glass.GlassSettings.setEnabled(it) }, Modifier.settingsFocusSlot(localIndex))
+                    }
                     P2P_TORRENTS_ROW -> SettingsRecomposeScope(placement) {
                         val p2pEnabled by com.arflix.tv.p2p.P2pSettings.enabled.collectAsState()
                         SettingsToggleRow(stringResource(R.string.p2p_torrents),

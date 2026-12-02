@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassPanel
 import com.arflix.tv.ui.focus.TvPivotScroll
 
 
@@ -304,9 +305,12 @@ fun StreamSelector(
     mediaTitle: String = title,
     onFocusedStream: (StreamSource) -> Unit = {},
     onSelect: (StreamSource) -> Unit = {},
-    onClose: () -> Unit = {}
+    onClose: () -> Unit = {},
+    // Liquid Glass: artwork frosted once behind the TV source panel.
+    glassBackdropUrl: String? = null,
 ) {
     val isMobile = LocalDeviceType.current.isTouchDevice()
+    val glassOn = com.arflix.tv.ui.glass.LocalLiquidGlass.current
     val showAddonStreamDetails = if (isMobile) false else rememberAddonStreamDetails()
     val isRtlLayoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val haptic = LocalHapticFeedback.current
@@ -651,6 +655,24 @@ fun StreamSelector(
                     }
                 )
         ) {
+            if (glassOn && !isMobile && !glassBackdropUrl.isNullOrBlank()) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val frosted = remember(glassBackdropUrl) {
+                    coil.request.ImageRequest.Builder(ctx)
+                        .data(glassBackdropUrl)
+                        .size(480, 270)
+                        .allowHardware(false)
+                        .transformations(com.arflix.tv.ui.glass.FrostedBackdropTransformation())
+                        .memoryCacheKey("frosted|$glassBackdropUrl")
+                        .build()
+                }
+                coil.compose.AsyncImage(
+                    model = frosted,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -1048,8 +1070,13 @@ private fun OledSourceSelectorTv(
         modifier = Modifier
             .fillMaxSize()
             .padding(start = 30.dp, top = 26.dp, end = 30.dp, bottom = 24.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color.White.copy(alpha = 0.032f), RoundedCornerShape(8.dp))
+            .glassPanel(
+                shape = RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 28.dp else 8.dp),
+                fallback = Color.White.copy(alpha = 0.032f),
+                fillAlpha = 0.50f,
+                elevation = 0.dp,
+            )
+            .clip(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 28.dp else 8.dp))
     ) {
         Row(
             modifier = Modifier

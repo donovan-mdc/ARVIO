@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.details
 
+import com.arflix.tv.ui.glass.glassPanel
+import com.arflix.tv.ui.glass.glassRimOverlay
 import com.arflix.tv.ui.focus.TvPivotScroll
 
 import androidx.activity.compose.BackHandler
@@ -1262,6 +1264,7 @@ fun DetailsScreen(
             else withYouTube + IPTV_VOD_SEARCH_ROW.copy(source = iptvVodSearchRowLabel)
         }
         StreamSelector(
+            glassBackdropUrl = uiState.item?.backdrop ?: uiState.item?.image,
             // Hidden while the playlist search is open, so that search owns the remote; reopening
             // puts focus back on the list, where a linked entry now shows.
             isVisible = showStreamSelector && uiState.iptvVodSearch == null,
@@ -3915,7 +3918,17 @@ private fun PremiumActionButton(
     )
 
     // Animated scale for focus
-    val scale by com.arflix.tv.ui.theme.animateFocusScale(isFocused, com.arflix.tv.ui.theme.Motion.FocusScale.BUTTON, label = "button_scale")
+    val glassBtn = com.arflix.tv.ui.glass.LocalLiquidGlass.current
+    val glassReduce = com.arflix.tv.ui.glass.LocalReduceMotion.current
+    val upstreamScale by com.arflix.tv.ui.theme.animateFocusScale(isFocused, com.arflix.tv.ui.theme.Motion.FocusScale.BUTTON, label = "button_scale")
+    // Liquid Glass: buttons grow to 1.06 on a spring; motion off snaps.
+    val glassScale by animateFloatAsState(
+        targetValue = if (isFocused) 1.06f else 1f,
+        animationSpec = if (glassReduce) androidx.compose.animation.core.snap()
+            else com.arflix.tv.ui.glass.Glass.focusSpring(false),
+        label = "button_scale_glass"
+    )
+    val scale = if (glassBtn) glassScale else upstreamScale
 
     // Resolve accent color for focused button backgrounds
     val accent = resolveAccentColor(fallback = Color.White)
@@ -3958,9 +3971,17 @@ private fun PremiumActionButton(
                 scaleY = scale
             }
             .width(animatedWidth)
-            .background(
-                if (isFocused) backgroundColor else Color.Transparent,
-                shape
+            .then(
+                if (glassBtn) {
+                    val pill = RoundedCornerShape(50)
+                    Modifier
+                        .glassPanel(pill, Color.Transparent, fillAlpha = 0.34f, focused = isFocused)
+                        .background(if (isFocused) backgroundColor.copy(alpha = 0.92f) else Color.Transparent, pill)
+                        .glassRimOverlay(pill) { if (isFocused) 1f else 0f }
+                } else Modifier.background(
+                    if (isFocused) backgroundColor else Color.Transparent,
+                    shape
+                )
             )
             .then(
                 if (borderAlpha > 0f) {

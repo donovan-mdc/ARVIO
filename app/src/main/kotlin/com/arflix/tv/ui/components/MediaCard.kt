@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -344,7 +345,11 @@ fun MediaCard(
                                 top = if (isGenreCollectionTile) 12.dp else 12.dp,
                                 bottom = if (isGenreCollectionTile) 14.dp else 12.dp
                             )
-                            .clip(RoundedCornerShape(if (isGenreCollectionTile) 12.dp else 10.dp))
+                            .then(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) Modifier
+                                .glassPanel(RoundedCornerShape(50), Color.Transparent,
+                                    fillAlpha = if (visualFocused) 0.62f else 0.48f, focused = visualFocused)
+                            else Modifier
+                                .clip(RoundedCornerShape(if (isGenreCollectionTile) 12.dp else 10.dp))
                             .background(
                                 Color.Black.copy(alpha = if (visualFocused) {
                                     if (isGenreCollectionTile) 0.72f else 0.62f
@@ -360,6 +365,7 @@ fun MediaCard(
                                 },
                                 color = Color.White.copy(alpha = if (visualFocused) 0.9f else 0.28f),
                                 shape = RoundedCornerShape(if (isGenreCollectionTile) 12.dp else 10.dp)
+                            )
                             )
                             .padding(
                                 horizontal = if (isGenreCollectionTile) 12.dp else 10.dp,

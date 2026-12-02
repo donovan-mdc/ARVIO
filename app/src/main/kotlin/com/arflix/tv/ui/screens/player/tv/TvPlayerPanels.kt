@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.player.tv
 
+import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -72,8 +73,8 @@ fun TvSubtitleSettingsPanel(
         Column(
             modifier = Modifier
                 .width(280.dp)
-                .background(Color.Black.copy(alpha = 0.92f), RoundedCornerShape(16.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp),
+                    Color.Black.copy(alpha = 0.92f), Color.White.copy(alpha = 0.12f), fillAlpha = 0.78f, elevation = 12.dp)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {

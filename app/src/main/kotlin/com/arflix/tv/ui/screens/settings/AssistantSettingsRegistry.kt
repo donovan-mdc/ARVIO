@@ -292,6 +292,7 @@ private fun playbackSpecs(vm: SettingsViewModel, context: Context): List<Setting
         ),
         switch(R.string.show_addon_stream_details, R.string.show_addon_stream_details_desc, 55, read = { s().showAddonStreamDetails }, write = vm::setShowAddonStreamDetails),
         switch(R.string.p2p_torrents, R.string.p2p_torrents_desc, P2P_TORRENTS_ROW, null, read = { P2pSettings.enabled.value }, write = P2pSettings::setEnabled),
+        switch(R.string.liquid_glass, R.string.liquid_glass_desc, LIQUID_GLASS_ROW, null, read = { com.arflix.tv.ui.glass.GlassSettings.enabled.value }, write = com.arflix.tv.ui.glass.GlassSettings::setEnabled),
         choice(R.string.setting_hide_qualities, R.string.setting_hide_qualities_about, 16, filterPresets, read = { s().qualityFilterPresetLabel }, write = vm::setQualityFilterPreset),
         choice(
             R.string.frame_rate, R.string.setting_frame_rate_about, 15, listOf("Off", "Seamless only", "Always"),

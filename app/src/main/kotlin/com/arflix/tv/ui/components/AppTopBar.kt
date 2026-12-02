@@ -1,5 +1,8 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassPanel
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -209,16 +213,51 @@ fun AppTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                navItems.forEachIndexed { index, item ->
-                    val itemFocusIndex = if (hasProfile) index + 1 else index
-                    TopBarNavChip(
-                        item = item,
-                        isFocused = isFocused && safeFocusedIndex == itemFocusIndex,
-                        isSelected = selectedIndex == itemFocusIndex,
-                        unfolded = { unfolded.value },
-                        // A hidden bar must not keep drawing the bouncing song bars.
-                        onScreen = reveal?.shown != false,
-                    )
+                val glass = com.arflix.tv.ui.glass.LocalLiquidGlass.current
+                // Liquid Glass: chips sit in one frosted capsule; a pill slides (spring, draw-phase
+                // only) to the focused chip, or rests on the selected one.
+                val chipBounds = remember { androidx.compose.runtime.mutableStateMapOf<Int, Pair<Float, Float>>() }
+                val pillIndex = if (isFocused && safeFocusedIndex in chipBounds) safeFocusedIndex else selectedIndex
+                val reduce = com.arflix.tv.ui.glass.LocalReduceMotion.current
+                val target = chipBounds[pillIndex]
+                val pillX by animateFloatAsState(target?.first ?: 0f, com.arflix.tv.ui.glass.Glass.focusSpring(reduce), label = "pill_x")
+                val pillW by animateFloatAsState(target?.second ?: 0f, com.arflix.tv.ui.glass.Glass.focusSpring(reduce), label = "pill_w")
+                val pillFocused = isFocused && pillIndex == safeFocusedIndex
+                val pillAlpha by animateFloatAsState(
+                    if (target == null) 0f else if (pillFocused) 0.94f else 0.16f,
+                    com.arflix.tv.ui.glass.Glass.tweenOrSnap(reduce, 160), label = "pill_a")
+                Row(
+                    modifier = if (glass) Modifier
+                        .glassPanel(RoundedCornerShape(50), Color.Transparent, fillAlpha = 0.42f, elevation = 10.dp)
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .drawBehind {
+                            if (pillW > 0f && pillAlpha > 0f) drawRoundRect(
+                                color = Color.White.copy(alpha = pillAlpha),
+                                topLeft = androidx.compose.ui.geometry.Offset(pillX, 0f),
+                                size = androidx.compose.ui.geometry.Size(pillW, size.height),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f),
+                            )
+                        }
+                    else Modifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(if (glass) 4.dp else 2.dp)
+                ) {
+                    navItems.forEachIndexed { index, item ->
+                        val itemFocusIndex = if (hasProfile) index + 1 else index
+                        TopBarNavChip(
+                            item = item,
+                            isFocused = isFocused && safeFocusedIndex == itemFocusIndex,
+                            isSelected = selectedIndex == itemFocusIndex,
+                            unfolded = { unfolded.value },
+                            // A hidden bar must not keep drawing the bouncing song bars.
+                            onScreen = reveal?.shown != false,
+                            glassPill = glass,
+                            modifier = if (glass) Modifier.onGloballyPositioned {
+                                val x = it.positionInParent().x
+                                chipBounds[itemFocusIndex] = x to it.size.width.toFloat()
+                            } else Modifier,
+                        )
+                    }
                 }
             }
 
@@ -318,12 +357,15 @@ private fun TopBarNavChip(
     isSelected: Boolean,
     unfolded: () -> Float,
     onScreen: Boolean = true,
+    glassPill: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     val accent = resolveAccentColor(fallback = Color.White)
 
     val containerColor by animateColorAsState(
-        // Solid white pill: readable from the sofa on any artwork.
-        targetValue = if (isFocused) Color.White else Color.Transparent,
+        // Solid white pill: readable from the sofa on any artwork. With Liquid Glass the
+        // sliding glass pill draws it instead.
+        targetValue = if (glassPill) Color.Transparent else if (isFocused) Color.White else Color.Transparent,
         animationSpec = tween(if (isFocused) AnimationConstants.DURATION_FAST else 0),
         label = "topbar_chip_bg"
     )
@@ -355,7 +397,7 @@ private fun TopBarNavChip(
     }
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .testTag("topbar-item-${item.name}")
             .clip(CircleShape)
             .background(containerColor)

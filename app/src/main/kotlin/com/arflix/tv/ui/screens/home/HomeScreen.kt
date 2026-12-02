@@ -764,6 +764,9 @@ private fun HomeBackdropCrossfade(
     // half-faded backdrop never snaps back. While a new image is still loading (invisible),
     // a newer request simply replaces it.
     val latestBackdropUrl by rememberUpdatedState(backdropUrl)
+    // Liquid Glass: a quicker, eased 350 ms crossfade between hero backdrops; none with motion off.
+    val glassHero by rememberUpdatedState(com.arflix.tv.ui.glass.LocalLiquidGlass.current)
+    val heroMotionOff by rememberUpdatedState(com.arflix.tv.ui.glass.LocalReduceMotion.current)
     LaunchedEffect(Unit) {
         snapshotFlow { latestBackdropUrl }.collect { url ->
             when {
@@ -795,9 +798,10 @@ private fun HomeBackdropCrossfade(
                         snapshotFlow { pendingBackdropReady || latestBackdropUrl != url }.first { it }
                     }
                     if (pendingBackdropReady && pendingBackdropUrl == url) {
-                        pendingAlpha.animateTo(
+                        if (heroMotionOff) pendingAlpha.snapTo(1f) else pendingAlpha.animateTo(
                             targetValue = 1f,
-                            animationSpec = Motion.move(BACKDROP_CROSSFADE_MS)
+                            animationSpec = if (glassHero) tween(durationMillis = 350, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                                else Motion.move(BACKDROP_CROSSFADE_MS)
                         )
                         displayedBackdropUrl = url
                     }

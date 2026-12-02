@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassPanel
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
@@ -216,7 +217,7 @@ fun TextInputModal(
             Column(
                 modifier = Modifier
                     .width(500.dp)
-                    .background(BackgroundElevated, RoundedCornerShape(16.dp))
+                    .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 28.dp else 16.dp), BackgroundElevated, fillAlpha = 0.84f, elevation = 16.dp)
                     .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

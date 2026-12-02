@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arflix.tv.ui.glass.drawGlass
 
 private val RestScale: State<Float> = object : State<Float> { override val value: Float = 1f }
 private val NoRestBorder: State<Float> = object : State<Float> { override val value: Float = 0f }
@@ -70,9 +71,13 @@ fun Modifier.arvioFocusable(
 
     var isFocused by remember { mutableStateOf(false) }
     val visualFocused = isFocusedOverride || (useSystemFocusForVisuals && isFocused)
+    val glass = com.arflix.tv.ui.glass.LocalLiquidGlass.current
+    val reduceMotion = com.arflix.tv.ui.glass.LocalReduceMotion.current
+    // Liquid Glass: things that grow on focus grow to 1.06 on a spring.
+    val glassFocusedScale = if (glass && focusedScale > 1.001f) maxOf(focusedScale, 1.06f) else focusedScale
     val targetScale = when {
         isPressed -> pressedScale
-        visualFocused -> focusedScale
+        visualFocused -> glassFocusedScale
         else -> 1f
     }
 
@@ -92,12 +97,19 @@ fun Modifier.arvioFocusable(
             val dipPending = remember { BooleanArray(1) }
             if (isPressed) dipPending[0] = true
             LaunchedEffect(targetScale) {
-                if (!isPressed && dipPending[0]) {
+                if (reduceMotion) {
+                    dipPending[0] = false
+                    scale.snapTo(targetScale)
+                } else if (!isPressed && dipPending[0]) {
                     dipPending[0] = false
                     if (scale.value > pressedScale + 0.004f) {
                         scale.animateTo(pressedScale, tween(durationMillis = com.arflix.tv.ui.theme.Motion.PRESS, easing = tokens.easing))
                     }
-                    scale.animateTo(targetScale, tween(durationMillis = com.arflix.tv.ui.theme.Motion.STANDARD, easing = com.arflix.tv.ui.theme.Motion.Decelerate))
+                    if (glass) scale.animateTo(targetScale, com.arflix.tv.ui.glass.Glass.focusSpring(false))
+                    else scale.animateTo(targetScale, tween(durationMillis = com.arflix.tv.ui.theme.Motion.STANDARD, easing = com.arflix.tv.ui.theme.Motion.Decelerate))
+                } else if (glass && !isPressed) {
+                    // Liquid Glass: focus grows on a spring.
+                    scale.animateTo(targetScale, com.arflix.tv.ui.glass.Glass.focusSpring(false))
                 } else {
                     val duration = if (isPressed) com.arflix.tv.ui.theme.Motion.PRESS else com.arflix.tv.ui.theme.Motion.FOCUS
                     scale.animateTo(targetScale, tween(durationMillis = duration, easing = tokens.easing))
@@ -166,7 +178,8 @@ fun Modifier.arvioFocusable(
 
     // Keep the focus drawing modifier stable so fast D-pad moves do not
     // produce a one-frame missing-focus flash.
-    val layerModifier = if (visualFocused || isPressed) {
+    // Glass keeps the layer once engaged so the spring can settle back after focus leaves.
+    val layerModifier = if (visualFocused || isPressed || (glass && animateFocus && scaleEngaged[0])) {
         Modifier.graphicsLayer {
             val scale = animatedScale.value
             scaleX = scale
@@ -225,9 +238,24 @@ fun Modifier.arvioFocusable(
         Modifier
     }
 
+    val glassModifier = if (glass && (visualFocused || showRestBorder)) {
+        Modifier.drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val rim = 1.dp.toPx()
+            val f = if (visualFocused) 1f else 0f
+            onDrawWithContent {
+                drawContent()
+                drawGlass(outline, size, Color.Transparent, 0f, f, rim)
+            }
+        }
+    } else {
+        Modifier
+    }
+
     this
         .then(focusModifier)
         .then(layerModifier)
+        .then(glassModifier)
         .then(borderModifier)
         .trackFocusedCard(visualFocused)
         .then(clickable)
