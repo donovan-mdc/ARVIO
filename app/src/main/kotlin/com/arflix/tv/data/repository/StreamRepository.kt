@@ -5280,7 +5280,8 @@ class StreamRepository @Inject constructor(
     /**
      * Live swarm stats for a torrent TorrServer is playing or still fetching: connected peers,
      * connected seeders and download speed. Reads the TorrServer named by [playUrl] (its "link="
-     * stream URL); before that URL exists, [infoHash] is looked up on the configured TorrServer (or 127.0.0.1:8090).
+     * stream URL); before that URL exists, [infoHash] is looked up on the built-in engine, else the
+     * configured TorrServer (or 127.0.0.1:8090).
      * Null when it isn't a torrent or no TorrServer answers.
      */
     suspend fun torrServerPeerStats(playUrl: String?, infoHash: String? = null): TorrentSwarmStats? = withContext(Dispatchers.IO) {
@@ -5294,8 +5295,13 @@ class StreamRepository @Inject constructor(
             "${uri.scheme}://${uri.encodedAuthority}" to h
         } else {
             val h = infoHash?.trim()?.takeIf { it.matches(Regex("(?i)[a-f0-9]{40}")) } ?: return@withContext null
-            val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
-            configured.ifBlank { "http://127.0.0.1:8090" } to h
+            // The built-in engine when it runs, else the configured TorrServer (or 127.0.0.1:8090).
+            if (com.arflix.tv.p2p.TorrServerEngine.isRunning()) {
+                com.arflix.tv.p2p.TorrServerEngine.BASE_URL to h
+            } else {
+                val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
+                configured.ifBlank { "http://127.0.0.1:8090" } to h
+            }
         }
         val client = okHttpClient.newBuilder()
             .callTimeout(4, TimeUnit.SECONDS)
@@ -5317,9 +5323,10 @@ class StreamRepository @Inject constructor(
         }.getOrNull()
     }
 
-    /** True when a TorrServer answers on the configured URL or 127.0.0.1:8090. */
+    /** True when a TorrServer answers: the built-in engine, the configured URL or 127.0.0.1:8090. */
     suspend fun isTorrServerReachable(): Boolean = withContext(Dispatchers.IO) {
         if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return@withContext false
+        if (com.arflix.tv.p2p.TorrServerEngine.isRunning()) return@withContext true
         val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
         val bases = buildList {
             if (configured.isNotBlank()) add(configured)
@@ -5337,11 +5344,16 @@ class StreamRepository @Inject constructor(
     }
 
     private suspend fun resolveTorrentViaTorrServer(stream: StreamSource, magnet: String): StreamSource? {
-        // P2P off means no TorrServer call at all.
+        // ARVIO+: P2P off means no TorrServer call at all.
         if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return null
-        // The configured TorrServer first, then a TorrServe app on the device.
+        // The built-in engine first (started on demand, usually up in 1-3 s), then any
+        // configured TorrServer, then a TorrServe app on the device.
+        val builtInReady = withContext(Dispatchers.IO) {
+            com.arflix.tv.p2p.TorrServerEngine.awaitReady(15_000)
+        }
         val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
         val candidates = buildList {
+            if (builtInReady) add(com.arflix.tv.p2p.TorrServerEngine.BASE_URL)
             if (configured.isNotBlank()) add(configured)
             // Common defaults on Android TV boxes / Fire TV.
             add("http://127.0.0.1:8090")
@@ -5686,7 +5698,7 @@ class StreamRepository @Inject constructor(
     }
 
     suspend fun applyQualityRegexFilters(input: List<StreamSource>): List<StreamSource> {
-        // With "P2P torrents" off, torrent sources never reach a list or auto-play.
+        // ARVIO+: with "P2P torrents" off, torrent sources never reach a list or auto-play.
         val streams = if (com.arflix.tv.p2p.P2pSettings.isEnabled) input else input.filterNot { isTorrentStream(it) }
         if (streams.isEmpty()) return streams
         if (cachedQualityFilters.isEmpty) return streams
@@ -5786,7 +5798,7 @@ private object StreamRepositoryTypeTokens {
     val ADDON_HEALTH_TYPE: java.lang.reflect.Type = com.google.gson.reflect.TypeToken.getParameterized(Map::class.java, String::class.java, StreamRepository.AddonRuntimeHealth::class.java).type
 }
 
-/** Live torrent swarm as TorrServer sees it right now. */
+/** ARVIO+: live torrent swarm as TorrServer sees it right now. */
 data class TorrentSwarmStats(val peers: Int, val seeds: Int, val downloadBytesPerSec: Double) {
     /** "👥 12 peers · 5 seeds · 1.4 MB/s" */
     fun label(): String {
