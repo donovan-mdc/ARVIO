@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.skin
 
+import com.arflix.tv.ui.glass.glassTvFocus
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -74,7 +75,8 @@ fun Modifier.arvioFocusable(
     val glass = com.arflix.tv.ui.glass.LocalLiquidGlass.current
     val reduceMotion = com.arflix.tv.ui.glass.LocalReduceMotion.current
     // Liquid Glass: things that grow on focus grow to 1.06 on a spring.
-    val glassFocusedScale = if (glass && focusedScale > 1.001f) maxOf(focusedScale, 1.06f) else focusedScale
+    // tvOS feel: posters and cards lift to 1.08.
+    val glassFocusedScale = if (glass && focusedScale > 1.001f) maxOf(focusedScale, 1.08f) else focusedScale
     val targetScale = when {
         isPressed -> pressedScale
         visualFocused -> glassFocusedScale
@@ -252,8 +254,17 @@ fun Modifier.arvioFocusable(
         Modifier
     }
 
+    // tvOS feel on cards that grow on focus: growing soft shadow, one-shot sheen sweep,
+    // parallax lean toward the last D-pad direction, neighbours dimmed.
+    val tvModifier = if (glass && focusedScale > 1.001f) {
+        Modifier.glassTvFocus(visualFocused, shape, shadow = 20.dp)
+    } else {
+        Modifier
+    }
+
     this
         .then(focusModifier)
+        .then(tvModifier)
         .then(layerModifier)
         .then(glassModifier)
         .then(borderModifier)

@@ -1756,7 +1756,7 @@ internal fun TvFocusBox(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             // Liquid Glass: smoked fill, sheen and a rim that brightens on focus replace the ring.
-            .glassItem(focused = focused, shape = shape, scale = 1f)
+            .glassItem(focused = focused, shape = shape, scale = 1f, tv = focusedScale > 1.001f)
             .then(if (ring && focused && !com.arflix.tv.ui.glass.LocalLiquidGlass.current) Modifier.border(2.5.dp, FocusRing, shape) else Modifier)
             .clip(shape)
             .focusRequester(requester)

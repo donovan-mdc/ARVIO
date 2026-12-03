@@ -2,6 +2,7 @@ package com.arflix.tv.ui.screens.tv.live
 
 import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPillHost
+import com.arflix.tv.ui.glass.glassTvFocus
 import com.arflix.tv.ui.glass.glassPillTarget
 import com.arflix.tv.util.replaceLiteral
 

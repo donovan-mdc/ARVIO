@@ -101,8 +101,14 @@ fun ProvideLiquidGlass(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalLiquidGlass provides enabled,
         LocalReduceMotion provides reduceMotion,
-        content = content,
-    )
+    ) {
+        // tvOS feel: remember the last D-pad direction (parallax lean) and ease the neighbour dim.
+        GlassFocusDimDriver()
+        androidx.compose.foundation.layout.Box(
+            Modifier.glassDirectionTracker(),
+            propagateMinConstraints = true,
+        ) { content() }
+    }
 }
 
 object Glass {

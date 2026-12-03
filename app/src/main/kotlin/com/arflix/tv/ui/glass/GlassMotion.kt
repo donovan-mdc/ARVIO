@@ -26,6 +26,11 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -135,6 +140,7 @@ fun Modifier.glassItem(
     shape: Shape = GlassItemShape,
     scale: Float = 1.03f,
     smoke: Float = 0.22f,
+    tv: Boolean = scale >= 1.06f,
 ): Modifier = composed {
     if (!LocalLiquidGlass.current) return@composed this
     val reduce = LocalReduceMotion.current
@@ -152,6 +158,7 @@ fun Modifier.glassItem(
             scaleX = s.value
             scaleY = s.value
         }
+        .then(if (tv) Modifier.glassTvFocus(active, shape) else Modifier)
         .drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)
             val rim = 1.dp.toPx()
@@ -329,4 +336,127 @@ fun GlassDialog(
 fun Modifier.glassContentSize(): Modifier = composed {
     if (!LocalLiquidGlass.current || LocalReduceMotion.current) return@composed this
     this.animateContentSize(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow))
+}
+
+/*
+ * tvOS-style focus engine feel. Lift + growing soft shadow (layer elevation, no blur pass), a
+ * one-shot specular sweep on focus gain, a ~3 degree parallax lean toward the last D-pad
+ * direction that springs back flat, and unfocused neighbours dimmed a little. Everything runs in
+ * graphicsLayer / one draw call; dimming uses ModulateAlpha so no offscreen buffer per card.
+ */
+object GlassFocusEngine {
+    const val NONE = 0
+    const val LEFT = 1
+    const val RIGHT = 2
+    const val UP = 3
+    const val DOWN = 4
+
+    /** Last D-pad direction pressed (plain field, read only when focus changes). */
+    @Volatile var lastDirection: Int = NONE
+
+    /** The poster/card/pill that holds focus right now, or null. */
+    internal var focusedToken by mutableStateOf<Any?>(null)
+
+    /** 0..1, eased: how much unfocused cards are dimmed (1 while some card is focused). */
+    internal val dim = Animatable(0f)
+}
+
+/** Records D-pad directions for the parallax lean. Never consumes the key. */
+fun Modifier.glassDirectionTracker(): Modifier = this.onPreviewKeyEvent { e ->
+    if (e.type == KeyEventType.KeyDown) {
+        GlassFocusEngine.lastDirection = when (e.key) {
+            Key.DirectionLeft -> GlassFocusEngine.LEFT
+            Key.DirectionRight -> GlassFocusEngine.RIGHT
+            Key.DirectionUp -> GlassFocusEngine.UP
+            Key.DirectionDown -> GlassFocusEngine.DOWN
+            else -> GlassFocusEngine.lastDirection
+        }
+    }
+    false
+}
+
+/** Drives the neighbour dim; call once near the root. */
+@Composable
+fun GlassFocusDimDriver() {
+    val reduce = LocalReduceMotion.current
+    LaunchedEffect(reduce) {
+        snapshotFlow { GlassFocusEngine.focusedToken != null }.collect { any ->
+            val target = if (any) 1f else 0f
+            if (reduce) GlassFocusEngine.dim.snapTo(target)
+            else GlassFocusEngine.dim.animateTo(target, tween(220, easing = FastOutSlowInEasing))
+        }
+    }
+}
+
+fun Modifier.glassTvFocus(focused: Boolean, shape: Shape, shadow: androidx.compose.ui.unit.Dp = 16.dp): Modifier = composed {
+    if (!LocalLiquidGlass.current) return@composed this
+    val reduce = LocalReduceMotion.current
+    val token = remember { Any() }
+    val isFocused by rememberUpdatedState(focused)
+    androidx.compose.runtime.SideEffect {
+        if (focused) GlassFocusEngine.focusedToken = token
+        else if (GlassFocusEngine.focusedToken === token) GlassFocusEngine.focusedToken = null
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { if (GlassFocusEngine.focusedToken === token) GlassFocusEngine.focusedToken = null }
+    }
+    val level = animateFloatAsState(if (focused) 1f else 0f, Glass.tweenOrSnap(reduce, 200), label = "tv_focus_level")
+    val tiltX = remember { Animatable(0f) }
+    val tiltY = remember { Animatable(0f) }
+    val sweep = remember { Animatable(2f) }
+    LaunchedEffect(focused) {
+        if (focused && !reduce) {
+            val (rx, ry) = when (GlassFocusEngine.lastDirection) {
+                GlassFocusEngine.LEFT -> 0f to -3f
+                GlassFocusEngine.RIGHT -> 0f to 3f
+                GlassFocusEngine.UP -> 3f to 0f
+                GlassFocusEngine.DOWN -> -3f to 0f
+                else -> 0f to 0f
+            }
+            launch { sweep.snapTo(0f); sweep.animateTo(1f, tween(650, easing = FastOutSlowInEasing)); sweep.snapTo(2f) }
+            val back = spring<Float>(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow)
+            launch { if (rx != 0f) { tiltX.animateTo(rx, tween(110)); tiltX.animateTo(0f, back) } }
+            launch { if (ry != 0f) { tiltY.animateTo(ry, tween(110)); tiltY.animateTo(0f, back) } }
+        } else {
+            sweep.snapTo(2f)
+            tiltX.snapTo(0f)
+            tiltY.snapTo(0f)
+        }
+    }
+    val shadowPx = with(LocalDensity.current) { shadow.toPx() }
+    this
+        .graphicsLayer {
+            val l = level.value
+            rotationX = tiltX.value
+            rotationY = tiltY.value
+            cameraDistance = 16f * density
+            if (l > 0.01f) {
+                shadowElevation = l * shadowPx
+                this.shape = shape
+                clip = false
+            }
+            alpha = if (isFocused) 1f else 1f - 0.22f * GlassFocusEngine.dim.value
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        }
+        .drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            onDrawWithContent {
+                drawContent()
+                val p = sweep.value
+                if (p in 0f..1f) {
+                    val w = size.width
+                    val h = size.height
+                    val band = (w + h) * 0.22f
+                    val x = -band + (w + h + 2f * band) * p
+                    val brush = Brush.linearGradient(
+                        0f to Color.Transparent,
+                        0.5f to Color.White.copy(alpha = 0.26f * (1f - p * 0.4f)),
+                        1f to Color.Transparent,
+                        start = Offset(x - band, 0f),
+                        end = Offset(x + band - h * 0.6f, h),
+                    )
+                    drawOutlineFill(outline, brush)
+                }
+            }
+        }
 }
