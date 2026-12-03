@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.music
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.animateColorAsState
@@ -154,7 +156,7 @@ internal fun SpeedDial(collections: MusicCollections, accent: Color, viewModel: 
 @Composable
 private fun SurpriseTile(accent: Color, modifier: Modifier, onClick: () -> Unit) {
     Row(
-        modifier
+        modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.06f)
             .height(56.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.55f))))
@@ -186,7 +188,7 @@ private fun DialTile(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier
+        modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.06f)
             .height(56.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(Surface)
@@ -299,7 +301,7 @@ internal fun LyricsPanel(
     modifier: Modifier = Modifier,
     tv: Boolean = false,
 ) {
-    Box(modifier.testTag("music-lyrics"), contentAlignment = Alignment.Center) {
+    Box(modifier.glassEdge().testTag("music-lyrics"), contentAlignment = Alignment.Center) {
         val found = lyrics?.lyrics
         when {
             lyrics == null || lyrics.loading -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
@@ -551,7 +553,7 @@ private fun QueueRow(
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.03f).fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Cover(track.coverUrl, Modifier.size(44.dp), shape = RoundedCornerShape(6.dp), icon = Icons.Default.MusicNote)

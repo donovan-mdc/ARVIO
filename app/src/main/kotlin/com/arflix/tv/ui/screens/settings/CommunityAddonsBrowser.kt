@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,7 +65,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
@@ -433,7 +435,7 @@ private fun CommunitySearchField(
     val keyboardController = LocalSoftwareKeyboardController.current
 
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .then(
                 if (!isTouch) {
@@ -528,7 +530,7 @@ private fun CommunityFilterChip(
     val accent = resolveAccentColor(fallback = Pink)
     val accentContent = contrastingContentColor(accent)
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = selected, shape = CircleShape, scale = 1.06f)
             .then(
                 if (!isTouch) {
                     Modifier
@@ -565,7 +567,7 @@ private fun CommunityFilterChip(
 @Composable
 private fun CommunityChip(text: String, background: Color, textColor: Color) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.06f)
             .background(background, RoundedCornerShape(6.dp))
             .padding(horizontal = 7.dp, vertical = 2.dp)
     ) {
@@ -597,7 +599,7 @@ private fun CommunityAddonRow(
     val accentContent = contrastingContentColor(accent)
 
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .then(
                 if (!isTouch) {
@@ -801,7 +803,7 @@ private fun CommunityAddonDetailsDialog(
     AddonDialogFrame(onDismiss = onDismiss, options = options, tvWidth = 520.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier
+                modifier = Modifier.glassEdge(shape = RoundedCornerShape(12.dp))
                     .size(56.dp)
                     .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center

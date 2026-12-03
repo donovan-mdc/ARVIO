@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -151,7 +152,7 @@ internal fun KidsListTitleDialog(
                     Text(stringResource(R.string.kids_list_approval_empty), color = TextSecondary)
                 }
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                    modifier = Modifier.glassEdge(shape = RoundedCornerShape(12.dp)).fillMaxWidth().heightIn(max = 320.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     itemsIndexed(approval.items, key = { _, item -> "${item.mediaType}/${item.id}" }) { index, item ->

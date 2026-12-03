@@ -1,4 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.util.LocalDeviceType
 
 import androidx.compose.animation.animateColorAsState
@@ -1143,7 +1145,7 @@ private fun SidebarRow(
     val isTouch = LocalDeviceType.current.isTouchDevice()
     val colors = sidebarRowColors(focused, active, isTouch)
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = active, shape = CircleShape, scale = 1.03f)
             .fillMaxWidth()
             .height(if (LocalDeviceType.current.isTouchDevice()) 48.dp else LiveDims.SidebarRowHeight)
             .padding(start = indent),
@@ -1304,7 +1306,7 @@ private fun CategoryContextMenu(
         ),
     ) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.glassEdge(shape = RoundedCornerShape(12.dp), popIn = true)
                 .width(184.dp)
                 .background(LiveColors.PanelRaised, RoundedCornerShape(12.dp))
                 .border(1.dp, LiveColors.FocusRing.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
@@ -1381,7 +1383,7 @@ private fun CategoryMenuItem(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = focused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .height(36.dp)
             .clip(RoundedCornerShape(8.dp))

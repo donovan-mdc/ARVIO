@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -332,7 +334,7 @@ fun ProviderSelector(
     var focusedId by remember { mutableStateOf<String?>(null) }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.glassEdge(shape = CircleShape, popIn = true).fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -738,7 +740,7 @@ private fun VariantRow(
 ) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(if (focused) LiveColors.Panel else LiveColors.PanelDeep)

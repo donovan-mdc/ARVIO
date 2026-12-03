@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -109,7 +110,7 @@ internal fun CustomAiSection(
 @Composable
 private fun ServiceRow(title: String, subtitle: String, selected: Boolean, onSelect: () -> Unit, onEdit: (() -> Unit)?) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(10.dp), scale = 1.03f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) AccentWhite.copy(alpha = 0.16f) else TextPrimary.copy(alpha = 0.12f))
@@ -248,7 +249,7 @@ private fun ServiceEditor(
 private fun ActionButton(text: String, enabled: Boolean, primary: Boolean = false, danger: Boolean = false, onClick: () -> Unit) {
     val tint = if (danger) ErrorRed else AccentWhite
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.06f)
             .clip(RoundedCornerShape(10.dp))
             .background(
                 when {
@@ -282,7 +283,7 @@ private fun friendlyError(raw: String): String = when {
 @Composable
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(16.dp), scale = 1.06f)
             .clip(RoundedCornerShape(16.dp))
             .background(if (selected) AccentWhite else TextPrimary.copy(alpha = 0.12f))
             .clickable { onClick() }

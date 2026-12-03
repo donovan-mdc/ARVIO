@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.selection.selectable
@@ -416,7 +417,7 @@ private fun BottomBarItemButton(
     )
 
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .semantics { contentDescription = label }

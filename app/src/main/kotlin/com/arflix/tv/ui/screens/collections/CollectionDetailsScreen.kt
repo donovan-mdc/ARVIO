@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.collections
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.focus.TvPivotScroll
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -1152,7 +1153,7 @@ private fun CollectionGenreRow(
     // Wrapped instead of scrolled: every genre stays in view, and a scrolling row inside the
     // TV grid is pivot-scrolled off its start in right-to-left layouts.
     FlowRow(
-        modifier = Modifier
+        modifier = Modifier.glassItem(scale = 1.03f)
             .fillMaxWidth()
             // No restorer: Down from the tabs targets a chip directly, and a restorer around
             // that target crashes ("Release should only be called once") on entry.
@@ -1206,7 +1207,7 @@ private fun CollectionTabChip(
         else -> 0.dp
     }
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .clip(shape)
             .background(bg)
             .border(width = borderWidth, color = borderColor, shape = shape)

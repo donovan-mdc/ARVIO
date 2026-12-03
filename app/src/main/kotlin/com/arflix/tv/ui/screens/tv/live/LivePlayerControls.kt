@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import android.content.Context
 import android.text.format.DateFormat
 import com.arflix.tv.data.repository.effectiveSettingsDataStore
@@ -116,7 +117,7 @@ internal fun PlayerRoundButton(
         label = "player-round-fg",
     )
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = CircleShape, scale = 1f)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -169,7 +170,7 @@ internal fun PlayerChipButton(
     )
     val shape = RoundedCornerShape(50)
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(50), scale = 1f)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -362,7 +363,7 @@ internal fun PlayerActionButton(
                 )
                 if (active) {
                     Box(
-                        Modifier
+                        Modifier.glassItem(selected = active, shape = CircleShape, scale = 1.06f)
                             .align(Alignment.TopEnd)
                             .size(10.dp)
                             .clip(CircleShape)
@@ -426,7 +427,7 @@ internal fun PlayerListRow(
     val scale = playerFocusScale(focused, 1.02f)
     val shape = RoundedCornerShape(10.dp)
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(selected = selected, shape = RoundedCornerShape(10.dp), scale = 1f)
             .fillMaxWidth()
             .graphicsLayer {
                 scaleX = scale

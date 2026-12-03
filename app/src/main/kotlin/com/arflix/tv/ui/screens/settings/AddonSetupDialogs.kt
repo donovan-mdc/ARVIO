@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -125,7 +127,7 @@ internal fun AddonInstallDialog(
     AddonDialogFrame(onDismiss = onDismiss, options = options) {
         if (isLoading || pending == null) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                modifier = Modifier.glassEdge(shape = RoundedCornerShape(12.dp)).fillMaxWidth().padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 LoadingIndicator(size = 40.dp)
@@ -207,7 +209,7 @@ internal fun AddonConfigureQrDialog(addonName: String, url: String, onDismiss: (
         )
         Spacer(modifier = Modifier.height(16.dp))
         Box(
-            modifier = Modifier
+            modifier = Modifier.glassEdge(shape = RoundedCornerShape(12.dp))
                 .align(Alignment.CenterHorizontally)
                 .size(160.dp)
                 .clip(RoundedCornerShape(12.dp))
@@ -253,7 +255,7 @@ internal fun AddonDialogFrame(
         runCatching { focusRequester.requestFocus() }
     }
 
-    com.arflix.tv.ui.theme.MotionDialog(
+    com.arflix.tv.ui.glass.GlassDialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(
             dismissOnBackPress = true,

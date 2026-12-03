@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +27,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import coil.compose.AsyncImage
 import com.arflix.tv.R
 import com.arflix.tv.ui.theme.BackgroundElevated
@@ -38,7 +39,7 @@ fun AboutCreditsDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(16.dp), color = BackgroundElevated, contentColor = Color.White) {
             Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp)
+                modifier = Modifier.glassEdge(shape = RoundedCornerShape(16.dp)).fillMaxWidth().heightIn(max = 520.dp)
                     .verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

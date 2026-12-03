@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPanel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -371,7 +372,7 @@ private fun ContextMenuItem(
     val foreground = if (isFocused) Color.Black else TextPrimary
 
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .background(bgColor, RoundedCornerShape(8.dp))

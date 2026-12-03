@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.player.mobile
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.animation.AnimatedVisibility
@@ -367,7 +368,7 @@ private fun UpNextPromptCard(
 ) {
 
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = CircleShape, scale = 1.06f)
             .width(180.dp)
             .clip(MobilePlayerTokens.ShapeCard)
             .background(MobilePlayerTokens.PanelBg)

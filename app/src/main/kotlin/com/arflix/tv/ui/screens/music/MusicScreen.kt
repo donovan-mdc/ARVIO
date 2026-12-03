@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.music
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -561,7 +563,7 @@ private fun TvMusicField(
         direction?.let { focusManager.moveFocus(it) }
     }
     Box(
-        modifier
+        modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .tvFocusRing(RoundedCornerShape(12.dp))
             .focusRequester(frame)
             .onKeyEvent { event ->
@@ -987,7 +989,7 @@ private fun ArtistPageView(page: MusicPage.Artist, collections: MusicCollections
 
 @Composable
 private fun BackRow(viewModel: MusicActions, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.glassItem(shape = CircleShape, scale = 1.03f).fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(modifier = Modifier.tvFocusRing(CircleShape), onClick = { viewModel.back() }) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.music_back), tint = Color.White)
         }
@@ -1024,7 +1026,7 @@ private fun PlayButtons(accent: Color, enabled: Boolean, onPlay: () -> Unit, onS
 private fun PillButton(label: String, icon: ImageVector, accent: Color, filled: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val content = if (filled) contentOn(accent) else Color.White
     Row(
-        modifier
+        modifier.glassItem(shape = RoundedCornerShape(24.dp), scale = 1.06f)
             .tvFocusRing(RoundedCornerShape(24.dp))
             .clip(RoundedCornerShape(24.dp))
             .then(if (filled) Modifier.background(accent) else Modifier.border(1.dp, Color(0x4DEDEDED), RoundedCornerShape(24.dp)))
@@ -1046,7 +1048,7 @@ private fun PillButton(label: String, icon: ImageVector, accent: Color, filled: 
 private fun AlbumCard(album: MusicAlbum, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(
-        modifier.tvFocusRing(RoundedCornerShape(10.dp), lift = true).clip(RoundedCornerShape(10.dp))
+        modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.06f).tvFocusRing(RoundedCornerShape(10.dp), lift = true).clip(RoundedCornerShape(10.dp))
             .combinedClickable(onClick = onClick, onLongClick = { menu = true }),
     ) {
         AlbumMenu(album, menu) { menu = false }
@@ -1062,7 +1064,7 @@ private fun AlbumCard(album: MusicAlbum, modifier: Modifier = Modifier, onClick:
 @Composable
 private fun ArtistRow(artist: MusicArtist, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().tvFocusRing(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.03f).fillMaxWidth().tvFocusRing(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Cover(artist.coverUrl, Modifier.size(52.dp), shape = CircleShape, icon = Icons.Default.Person)
@@ -1092,7 +1094,7 @@ private fun TrackRow(
     val missing = !playing && MusicMatch.isMissing(LocalMissingSongs.current, track)
     // The ⋮ button sits beside the clickable part, not inside it, so a remote can move across to it.
     Row(
-        Modifier.fillMaxWidth().padding(end = if (actions.isEmpty()) 0.dp else 4.dp),
+        Modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.03f).fillMaxWidth().padding(end = if (actions.isEmpty()) 0.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -1670,7 +1672,7 @@ private fun CollectionRow(
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().tvFocusRing(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.03f).fillMaxWidth().tvFocusRing(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconTint != null) {
@@ -1843,7 +1845,7 @@ private fun AddToPlaylistDialog(tracks: List<MusicTrack>, collections: MusicColl
         containerColor = BackgroundElevated,
         title = { Text(stringResource(R.string.music_add_to_playlist), color = Color.White) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.glassEdge(shape = RoundedCornerShape(8.dp)).verticalScroll(rememberScrollState())) {
                 Row(
                     Modifier.fillMaxWidth().tvFocusRing(RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)).clickable { creating = true }.padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,

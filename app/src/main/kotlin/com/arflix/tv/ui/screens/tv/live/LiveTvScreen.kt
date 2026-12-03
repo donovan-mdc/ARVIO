@@ -35,7 +35,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.draw.clip

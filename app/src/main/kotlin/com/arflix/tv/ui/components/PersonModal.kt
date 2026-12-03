@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.focus.TvPivotScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 
@@ -570,7 +571,7 @@ private fun HorizontalKnownForCard(
     val focusRingColor = resolveAccentColor(fallback = Color.White)
 
     Column(
-        modifier = Modifier.width(cardWidth),
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(12.dp), scale = 1.06f).width(cardWidth),
         horizontalAlignment = Alignment.Start
     ) {
         // Card with backdrop image

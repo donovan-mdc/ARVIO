@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -66,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arflix.tv.ui.focus.isRtlLayout
 import com.arflix.tv.ui.focus.mirrorHorizontalForRtl
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.arflix.tv.R
 import com.arflix.tv.data.repository.IptvGuideFixes
@@ -123,7 +125,7 @@ internal fun GuideFixDialog(
             }
         }
         Column(
-            modifier = Modifier
+            modifier = Modifier.glassEdge(shape = RoundedCornerShape(16.dp))
                 .padding(16.dp)
                 .widthIn(max = 600.dp)
                 .fillMaxWidth()
@@ -224,7 +226,7 @@ private fun GuideOffsetRow(
     fun change(delta: Int) = onChange((minutes + delta).coerceIn(-max, max))
     val border by animateColorAsState(if (focused) LiveColors.FocusRing else LiveColors.Divider, tween(120), label = "offset-border")
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(if (focused) LiveColors.Panel else LiveColors.PanelDeep)
@@ -271,7 +273,7 @@ private fun GuideOffsetRow(
 private fun StepButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     // Touch only: on a remote, Left/Right on the row do the same without a focus stop each.
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = CircleShape, scale = 1.06f)
             .size(34.dp)
             .clip(CircleShape)
             .background(LiveColors.PanelRaised)
@@ -310,7 +312,7 @@ private fun GuideSearchField(query: String, onQueryChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val leaveField = leaveSearchField()
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(LiveColors.PanelDeep)
@@ -354,7 +356,7 @@ internal fun GuideOptionRow(
 ) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(if (focused) LiveColors.Panel else LiveColors.PanelDeep)

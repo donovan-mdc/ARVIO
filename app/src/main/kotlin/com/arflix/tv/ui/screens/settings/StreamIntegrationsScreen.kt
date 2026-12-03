@@ -337,12 +337,12 @@ private fun ProviderRowMobile(
                 .width(44.dp)
                 .height(24.dp)
                 .background(
-                    color = if (item.isEnabled) SuccessGreen else Color.White.copy(alpha = 0.2f),
+                    color = com.arflix.tv.ui.glass.glassSwitchTrack(item.isEnabled, SuccessGreen, Color.White.copy(alpha = 0.2f)),
                     shape = RoundedCornerShape(16.dp)
                 )
                 .clickable { onToggle() }
                 .padding(3.dp),
-            contentAlignment = if (item.isEnabled) Alignment.CenterEnd else Alignment.CenterStart
+            contentAlignment = com.arflix.tv.ui.glass.glassSwitchAlignment(item.isEnabled)
         ) {
             Box(
                 modifier = Modifier
@@ -675,12 +675,12 @@ private fun ProviderRowTV(
                         .width(44.dp)
                         .height(24.dp)
                         .background(
-                            color = if (isEnabled) SuccessGreen else Color.White.copy(alpha = 0.2f),
+                            color = com.arflix.tv.ui.glass.glassSwitchTrack(isEnabled, SuccessGreen, Color.White.copy(alpha = 0.2f)),
                             shape = RoundedCornerShape(16.dp)
                         )
                         .clickable { onToggle() }
                         .padding(3.dp),
-                    contentAlignment = if (isEnabled) Alignment.CenterEnd else Alignment.CenterStart
+                    contentAlignment = com.arflix.tv.ui.glass.glassSwitchAlignment(isEnabled)
                 ) {
                     Box(
                         modifier = Modifier

@@ -1,5 +1,8 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassPillHost
+import com.arflix.tv.ui.glass.glassPillTarget
 import com.arflix.tv.util.replaceLiteral
 
 import android.content.Context
@@ -543,7 +546,7 @@ private fun SportsHeroButton(action: SportsHeroAction, modifier: Modifier) {
         else -> Color.White.copy(alpha = .08f)
     }, tween(140), label = "sports-hero-button-bg")
     val fg = if (focused) Color(0xFF0B0B0D) else Color.White
-    Row(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.height(38.dp)
+    Row(modifier.glassItem(shape = RoundedCornerShape(50), scale = 1f).graphicsLayer { scaleX = scale; scaleY = scale }.height(38.dp)
         .then(if (action.iconOnly) Modifier.widthIn(min = 38.dp) else Modifier)
         .clip(RoundedCornerShape(50)).background(bg)
         .border(1.dp, if (action.active && !focused) Color.White.copy(alpha = .4f) else Color.Transparent, RoundedCornerShape(50))

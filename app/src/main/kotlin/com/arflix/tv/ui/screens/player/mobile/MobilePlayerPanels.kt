@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.player.mobile
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -217,7 +219,7 @@ private fun EpisodeRow(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = isActive, scale = 1.03f)
             .fillMaxWidth()
             .clip(MobilePlayerTokens.ShapeCard)
             .background(if (isActive) MobilePlayerTokens.PanelBg2 else Color.Transparent)
@@ -406,7 +408,7 @@ private fun SourceRow(
     ).joinToString(" — ")
 
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = isActive, scale = 1.03f)
             .fillMaxWidth()
             .clip(MobilePlayerTokens.ShapeCard)
             .background(if (isActive) MobilePlayerTokens.PanelBg2 else Color.Transparent)
@@ -1895,7 +1897,7 @@ private fun ToggleRow(
     onToggle: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = checked, scale = 1.03f)
             .fillMaxWidth()
             .clip(MobilePlayerTokens.ShapeCard)
             .clickable(
@@ -1930,7 +1932,7 @@ private fun NavRow(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(scale = 1.03f)
             .fillMaxWidth()
             .clip(MobilePlayerTokens.ShapeCard)
             .clickable(
@@ -1974,7 +1976,7 @@ private fun StepperPanel(
     onIncrease: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassEdge()
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -2101,7 +2103,7 @@ private fun RowScope.DelayStepChip(
     onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .weight(1f)
             .clip(RoundedCornerShape(8.dp))
             .background(Color.White.copy(alpha = if (enabled) 0.10f else 0.05f))
@@ -2299,7 +2301,7 @@ private fun CombinedClickableRow(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(scale = 1.03f)
             .fillMaxWidth()
             .clip(MobilePlayerTokens.ShapeCard)
             .pointerInput(Unit) {
@@ -2359,7 +2361,7 @@ private fun SheetTabSelector(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.glassEdge(shape = RoundedCornerShape(12.dp), popIn = true)
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(12.dp))
@@ -2761,7 +2763,7 @@ private fun BilingualEntryRow(onClick: () -> Unit) {
     val settings by store.settings.collectAsState()
     val statusLabel = com.arflix.tv.ui.screens.player.subtitles.bilingual.bilingualSummaryValue(settings)
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(scale = 1.03f)
             .fillMaxWidth()
             .clip(MobilePlayerTokens.ShapeCard)
             .clickable(

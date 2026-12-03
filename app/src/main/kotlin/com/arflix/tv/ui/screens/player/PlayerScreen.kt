@@ -3,6 +3,7 @@
 package com.arflix.tv.ui.screens.player
 
 import com.arflix.tv.ui.components.localizeLanguageLabel
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.screens.player.mobile.ArvioMobilePlayer
 import com.arflix.tv.ui.screens.player.mobile.MobileIconButton
 import androidx.compose.ui.platform.testTag
@@ -6279,7 +6280,7 @@ private fun PlayerIconButton(
     val scale by animateFloatAsState(if (focused) 1.15f else 1f, label = "iconScale")
 
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = CircleShape, scale = 1f)
             .size(size)
             .focusRequester(focusRequester)
             .onFocusChanged { state -> focused = state.isFocused; onFocusChanged(state.isFocused) }
@@ -7566,7 +7567,7 @@ private fun TabButton(
 ) {
     // Selected tab shows subtle highlight, not full white (to avoid confusion with list focus)
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(selected = isSelected, shape = RoundedCornerShape(16.dp), scale = 1.06f)
             .clickable { onClick() }
             .background(
                 if (isSelected) Color.White.copy(alpha = 0.2f) else Color.Transparent,
@@ -7602,7 +7603,7 @@ private fun TrackMenuItem(
     // Only use isFocused from parent (programmatic focus via focusedIndex)
     // Don't track actual D-pad focus to avoid double-focus issues
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .clickable { onClick() }
             .background(
@@ -7658,7 +7659,7 @@ private fun LangPanelItem(
     isSelected: Boolean
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(
                 when {
@@ -8720,7 +8721,7 @@ private fun PlayerSubtitleSettingRow(
     val valueColor = if (selected) accent else Color.White
 
     Column(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(rowBg, RoundedCornerShape(12.dp))
             .clickable(

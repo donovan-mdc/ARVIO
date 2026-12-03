@@ -1,6 +1,8 @@
 package com.arflix.tv.ui.screens.news
 
 import android.os.SystemClock
+import com.arflix.tv.ui.glass.glassItem
+import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.player.tv
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -329,7 +330,7 @@ fun TvErrorButton(
     val scale by com.arflix.tv.ui.theme.animateFocusScale(isFocused, com.arflix.tv.ui.theme.Motion.FocusScale.BUTTON, label = "scale")
 
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1f)
             .focusable()
             .clickable { onClick() }
             .graphicsLayer {

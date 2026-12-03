@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import com.arflix.tv.R
 import com.arflix.tv.ui.theme.BackgroundElevated
 
@@ -33,7 +34,7 @@ internal fun PartnerOpenLinkDialog(failed: Boolean, onRetry: () -> Unit, onCance
     Dialog(onDismissRequest = onCancel) {
         Surface(shape = RoundedCornerShape(16.dp), color = BackgroundElevated, contentColor = Color.White) {
             Column(
-                Modifier.fillMaxWidth().padding(24.dp),
+                Modifier.glassEdge(shape = RoundedCornerShape(16.dp)).fillMaxWidth().padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Text("ARVIO", fontSize = 22.sp)

@@ -43,6 +43,10 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import com.arflix.tv.R
 import com.arflix.tv.util.LocalAppLanguage
 import com.arflix.tv.util.appLocale
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassSwitchAlignment
+import com.arflix.tv.ui.glass.glassSwitchTrack
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import com.arflix.tv.ui.theme.ArflixTypography
@@ -232,6 +236,7 @@ fun SettingsRow(
     val secondary = if (isFocused) Color.White.copy(alpha = 0.8f) else TextSecondary
     Row(
         modifier = modifier
+            .glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .graphicsLayer()
             .clickable(
@@ -311,6 +316,7 @@ fun SettingsToggleRow(
     val toggleDescription = stringResource(if (isEnabled) R.string.on else R.string.off)
     Row(
         modifier = modifier
+            .glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .graphicsLayer()
             .toggleable(
@@ -350,11 +356,11 @@ fun SettingsToggleRow(
                 .width(44.dp)
                 .height(24.dp)
                 .background(
-                    color = if (isEnabled) SuccessGreen else Color.White.copy(alpha = if (isFocused) 0.3f else 0.2f),
+                    color = glassSwitchTrack(isEnabled, SuccessGreen, Color.White.copy(alpha = if (isFocused) 0.3f else 0.2f)),
                     shape = RoundedCornerShape(16.dp)
                 )
                 .padding(3.dp),
-            contentAlignment = if (isEnabled) Alignment.CenterEnd else Alignment.CenterStart
+            contentAlignment = glassSwitchAlignment(isEnabled)
         ) {
             Box(
                 modifier = Modifier
@@ -386,6 +392,7 @@ fun MobileSettingsCategory(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .glassEdge(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                 .background(Color.White.copy(alpha = 0.045f))
                 .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -489,11 +496,11 @@ fun MobileSettingsRow(
                             .width(44.dp)
                             .height(24.dp)
                             .background(
-                                color = if (checked) SuccessGreen else Color.White.copy(alpha = 0.2f),
+                                color = glassSwitchTrack(checked, SuccessGreen, Color.White.copy(alpha = 0.2f)),
                                 shape = RoundedCornerShape(16.dp)
                             )
                             .padding(3.dp),
-                        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
+                        contentAlignment = glassSwitchAlignment(checked)
                     ) {
                         Box(
                             modifier = Modifier

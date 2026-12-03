@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.search
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.components.LocalBottomBarInset
 import com.arflix.tv.ui.components.LocalBottomBarHeight
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -1265,6 +1266,7 @@ private fun SearchInputBar(
     val shape = rememberArvioCardShape(10.dp)
     ArvioFocusableSurface(
         modifier = Modifier
+            .glassItem(focused = isFocused, shape = shape, scale = 1f)
             .width(searchBarWidth)
             .height(54.dp)
             .onPreviewKeyEvent { event ->

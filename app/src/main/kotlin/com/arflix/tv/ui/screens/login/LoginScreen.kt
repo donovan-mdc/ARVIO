@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.login
 
+import com.arflix.tv.ui.glass.glassItem
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.core.*
@@ -404,7 +405,7 @@ private fun PremiumTextField(
     val backgroundColor = appBackgroundDark().copy(alpha = 0.6f)
 
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .clip(RoundedCornerShape(12.dp))
             .then(
                 if (isFocused) {
@@ -491,7 +492,7 @@ private fun GradientButton(
     val noScale = ButtonDefaults.scale(1f, 1f, 1f, 1f, 1f)
 
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(12.dp), scale = 1f)
             .height(50.dp)
             .clip(RoundedCornerShape(12.dp))
             .then(

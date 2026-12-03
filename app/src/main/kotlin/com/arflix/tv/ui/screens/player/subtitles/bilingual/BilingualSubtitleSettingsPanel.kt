@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.player.subtitles.bilingual
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -102,7 +103,7 @@ fun BilingualSubtitleSettingsPanel(
     LaunchedEffect(Unit) { runCatching { masterToggleFocusRequester.requestFocus() } }
 
     Column(
-        modifier = modifier
+        modifier = modifier.glassEdge(shape = RoundedCornerShape(10.dp))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -432,7 +433,7 @@ private fun ColorPicker(label: String, hex: String, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, color = Ink, fontSize = 14.sp)
         Row(
-            modifier = Modifier
+            modifier = Modifier.glassEdge(shape = CircleShape, popIn = true)
                 .horizontalScroll(rememberScrollState())
                 .focusProperties {
                     onEnter = {

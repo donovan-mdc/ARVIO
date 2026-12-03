@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import android.app.ActivityManager
 import android.content.Context
 import android.media.MediaCodecList
@@ -60,7 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.arflix.tv.ui.focus.isRtlLayout
 import com.arflix.tv.ui.focus.mirrorHorizontalForRtl
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -521,7 +523,7 @@ private fun MultiviewMenu(
     Dialog(onDismissRequest = onDismiss) {
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-        Column(Modifier.widthIn(max = 360.dp).clip(RoundedCornerShape(8.dp)).background(LiveColors.Panel)
+        Column(Modifier.glassEdge(shape = RoundedCornerShape(8.dp), popIn = true).widthIn(max = 360.dp).clip(RoundedCornerShape(8.dp)).background(LiveColors.Panel)
             .border(1.dp, LiveColors.DividerStrong, RoundedCornerShape(8.dp)).padding(12.dp)) {
             Text(title, color = LiveColors.Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
@@ -537,7 +539,7 @@ private fun MultiviewMenu(
 @Composable
 internal fun MultiviewMenuRow(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(6.dp))
+    Row(modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.03f).fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(6.dp))
         .background(if (focused) LiveColors.FocusBg else Color.Transparent)
         .border(1.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(6.dp))
         .onFocusChanged { focused = it.isFocused }

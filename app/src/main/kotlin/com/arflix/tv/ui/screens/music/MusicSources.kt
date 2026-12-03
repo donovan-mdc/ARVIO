@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.music
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -273,7 +274,7 @@ private fun SourcesList(
 @Composable
 private fun SourceRow(icon: ImageVector, title: String, subtitle: String, action: String, onAction: () -> Unit) {
     Row(
-        Modifier
+        Modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(Color(0xFF141414), RoundedCornerShape(12.dp))
             .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),

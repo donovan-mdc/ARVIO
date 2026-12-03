@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -216,7 +217,7 @@ private fun ListChoiceRow(
 ) {
     val contentColor = if (isFocused) Color.Black else TextPrimary
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(if (isFocused) Color.White else Color.Transparent, RoundedCornerShape(8.dp))
             .border(

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -454,7 +455,7 @@ private fun LandscapeDeckCard(
     val cardPaddingBottom = if (compact) 10.dp else if (isLargeCard) 24.dp else 14.dp
 
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(scale = 1f)
             .zIndex(zIndex)
             .offset { IntOffset(translationX.roundToInt(), 0) }
             .graphicsLayer {

@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -158,7 +160,7 @@ internal fun ChannelContextMenu(
             else if (top > scroll.value + room) scroll.animateScrollTo((top - room).toInt())
         }
         Column(
-            modifier = Modifier
+            modifier = Modifier.glassEdge(shape = RoundedCornerShape(12.dp), popIn = true)
                 .width(280.dp)
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp - 32).coerceAtLeast(160).dp)
                 .background(LiveColors.PanelRaised, RoundedCornerShape(12.dp))
@@ -200,7 +202,7 @@ private fun ChannelMenuItem(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = focused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .height(38.dp)
             .clip(RoundedCornerShape(8.dp))

@@ -1,4 +1,5 @@
 package com.arflix.tv.ui.screens.tv.live
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.basicMarquee
 
 import androidx.compose.ui.geometry.CornerRadius
@@ -113,7 +114,7 @@ fun ChannelRow(
     val animatedBorderWidth = if (visuallyFocused) LiveDims.FocusBorder else 0.dp
     val playingMark = liveAccent()
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(selected = isActive, scale = 1.03f)
             .fillMaxWidth()
             .height(rowHeight)
             .onFocusChanged {

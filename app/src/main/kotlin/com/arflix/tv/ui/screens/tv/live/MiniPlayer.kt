@@ -2,6 +2,7 @@
 
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -339,7 +340,7 @@ private fun VideoCard(
     )
 
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = CircleShape, scale = 1.06f)
             .then(
                 when {
                     sizeMode == MiniPlayerVideoSizeMode.LANDSCAPE_COMPACT -> Modifier.size(
@@ -681,7 +682,7 @@ private fun NowCard(
     val now = nowNext?.now
     val landscapeSpec = if (landscapeCompact) landscapePhoneMiniPlayerSpec() else null
     Column(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(2.dp), scale = 1.06f)
             .fillMaxWidth()
             .padding(
                 horizontal = 0.dp,

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -172,7 +173,7 @@ fun NextEpisodeOverlay(
         ) {
             // Card positioned at bottom right
             Box(
-                modifier = Modifier
+                modifier = Modifier.glassEdge(RoundedCornerShape(16.dp), popIn = true)
                     .padding(48.dp)
                     .width(500.dp)
                     .background(

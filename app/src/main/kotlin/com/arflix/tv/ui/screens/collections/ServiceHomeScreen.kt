@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.collections
 
+import com.arflix.tv.ui.glass.glassItem
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -434,7 +435,7 @@ private fun ServiceHomeFilterButton(
 ) {
     val shape = RoundedCornerShape(50)
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(50), scale = 1.06f)
             .clip(shape)
             .background(
                 when {

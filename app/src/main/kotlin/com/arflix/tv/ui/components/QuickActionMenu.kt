@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -172,7 +173,7 @@ private fun QuickActionTile(
     val contentAlpha = if (isEnabled) 1f else 0.45f
 
     Column(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .width(220.dp)
             .height(120.dp)
             .background(background, shape)

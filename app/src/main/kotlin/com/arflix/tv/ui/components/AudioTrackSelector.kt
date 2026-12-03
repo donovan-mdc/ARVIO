@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -194,7 +195,7 @@ private fun AudioTrackItem(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .background(

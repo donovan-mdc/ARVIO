@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.core.keyframes
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clipToBounds
@@ -66,7 +68,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import coil.compose.AsyncImage
@@ -232,7 +234,7 @@ internal fun SportsLivePill(label: String, modifier: Modifier = Modifier, large:
     // A steady dot: a pulsing one keeps the TV drawing 60 frames a second while
     // nobody touches the remote, which costs a slow TV its spare CPU.
     val alpha = 1f
-    Row(modifier.clip(RoundedCornerShape(6.dp)).background(LiveColors.LiveRed)
+    Row(modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.06f).clip(RoundedCornerShape(6.dp)).background(LiveColors.LiveRed)
         .padding(horizontal = if (large) 8.dp else 6.dp, vertical = if (large) 3.dp else 2.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(if (large) 7.dp else 6.dp).graphicsLayer { this.alpha = alpha }.background(Color.White, CircleShape))
@@ -281,7 +283,7 @@ internal fun SportsPill(
         }, tween(140), label = "sports-pill-bg")
     val fg = if (focused) Color(0xFF0B0B0D) else LiveColors.Fg
     val height = if (touch) 40.dp else 34.dp
-    Row(modifier
+    Row(modifier.glassItem(selected = active, shape = RoundedCornerShape(50), scale = 1f)
         .graphicsLayer { scaleX = scale; scaleY = scale }
         .height(height)
         .clip(RoundedCornerShape(50))
@@ -405,7 +407,7 @@ internal fun SportsPickerDialog(
         // Enter animation: a short rise and fade, drawn only (no relayout).
         val shown = remember { androidx.compose.animation.core.Animatable(0f) }
         LaunchedEffect(Unit) { shown.animateTo(1f, tween(180, easing = FastOutSlowInEasing)) }
-        Column(Modifier
+        Column(Modifier.glassEdge(shape = RoundedCornerShape(16.dp))
             .graphicsLayer { alpha = shown.value; translationY = (1f - shown.value) * 24.dp.toPx() }
             .widthIn(max = 420.dp).fillMaxWidth(.9f).heightIn(max = 520.dp)
             .clip(RoundedCornerShape(16.dp)).background(LiveColors.Panel)
@@ -434,7 +436,7 @@ private fun SportsPickerRow(option: SportsPickerOption, selected: Boolean, touch
         tween(120), label = "sports-picker-bg")
     val fg = if (focused) Color(0xFF0B0B0D) else LiveColors.Fg
     val dim = if (focused) Color(0xFF3A3A40) else LiveColors.FgDim
-    Row(modifier.fillMaxWidth().heightIn(min = if (touch) 52.dp else 46.dp).clip(RoundedCornerShape(10.dp)).background(bg)
+    Row(modifier.glassItem(selected = selected, shape = RoundedCornerShape(10.dp), scale = 1.03f).fillMaxWidth().heightIn(min = if (touch) 52.dp else 46.dp).clip(RoundedCornerShape(10.dp)).background(bg)
         .onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         when {

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPanel
 import com.arflix.tv.ui.focus.TvPivotScroll
 
@@ -1917,7 +1918,7 @@ private fun bestMatchReason(presentation: SourcePresentation): String {
 @Composable
 private fun PremiumQualityPill(presentation: SourcePresentation) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .background(presentation.qualityColor.copy(alpha = 0.16f), RoundedCornerShape(8.dp))
             .border(1.dp, presentation.qualityColor.copy(alpha = 0.28f), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 5.dp)
@@ -2041,7 +2042,7 @@ private fun SourceFilterChip(
     onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = CircleShape, scale = 1.06f)
             .clip(CircleShape)
             .background(
                 when {
@@ -2190,7 +2191,7 @@ private fun AddonRailItem(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .focusProperties { canFocus = false }
             .clip(RoundedCornerShape(12.dp))
@@ -2321,7 +2322,7 @@ private fun OledSourceRow(
         addonDescriptionMaxLines(rowViewportHeight.toPx() - headerHeight - 34.dp.toPx(), 16.sp.toPx())
     }
     Column(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             // Min height keeps list rhythm; long release names grow the row instead of
             // getting ellipsized (the tail is what differentiates sources).
@@ -2438,7 +2439,7 @@ private fun rememberAddonStreamDetails(): Boolean {
 @Composable
 private fun RecentlyPlayedChip(inverted: Boolean = false) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .background(if (inverted) Color.Black.copy(alpha = 0.08f) else Color.White, RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -2709,7 +2710,7 @@ private fun MiniStatCard(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .background(color.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
             .border(1.dp, color.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
             .padding(12.dp),
@@ -2751,7 +2752,7 @@ private fun GlassyStreamCard(
     val scale by com.arflix.tv.ui.theme.animateFocusScale(isFocused, com.arflix.tv.ui.theme.Motion.FocusScale.ROW, label = "scale")
 
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(16.dp), scale = 1f)
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
@@ -2878,7 +2879,7 @@ private fun FilterTab(
     onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .fillMaxWidth()
             .clickable { onClick() }
             .background(

@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arflix.tv.ui.focus.isRtlLayout
 import com.arflix.tv.ui.focus.mirrorHorizontalForRtl
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -354,7 +354,7 @@ fun CloudEmailPasswordModal(
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .background(
-                                color = if (isCreateFocused) SuccessGreen else Color.White.copy(alpha = 0.08f)
+                                color = com.arflix.tv.ui.glass.glassSwitchTrack(isCreateFocused, SuccessGreen, Color.White.copy(alpha = 0.08f))
                             )
                             .clickable { onCreateAccount() }
                             .border(

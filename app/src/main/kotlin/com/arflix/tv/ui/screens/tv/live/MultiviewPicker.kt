@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,7 +52,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.arflix.tv.R
 import kotlinx.coroutines.Dispatchers
@@ -143,7 +145,7 @@ internal fun MultiviewPicker(
         }
 
         Column(
-            Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(24.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.glassEdge(shape = RoundedCornerShape(14.dp), popIn = true).widthIn(max = 640.dp).fillMaxWidth().padding(24.dp).clip(RoundedCornerShape(14.dp))
                 .background(LiveColors.Panel).border(1.dp, LiveColors.DividerStrong, RoundedCornerShape(14.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -229,7 +231,7 @@ private fun PickerSearchField(query: String, onQueryChange: (String) -> Unit, hi
     var focused by remember { mutableStateOf(false) }
     val leaveField = leaveSearchField()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(LiveColors.PanelDeep)
+        Modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.03f).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(LiveColors.PanelDeep)
             .border(if (focused) 2.dp else 1.dp, if (focused) LiveColors.FocusRing else LiveColors.Divider, RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -263,7 +265,7 @@ private fun PickerChip(label: String, selected: Boolean, onClick: () -> Unit) {
         else -> Color.Transparent
     }
     Box(
-        Modifier.clip(RoundedCornerShape(50)).background(bg)
+        Modifier.glassItem(selected = selected, shape = RoundedCornerShape(50), scale = 1.06f).clip(RoundedCornerShape(50)).background(bg)
             .border(1.dp, if (selected || focused) Color.White else LiveColors.DividerStrong, RoundedCornerShape(50))
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
@@ -285,7 +287,7 @@ private fun PickerListRow(
 ) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(8.dp))
+        modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.03f).fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(8.dp))
             .background(if (focused) Color.White else Color.Transparent)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -57,7 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import coil.compose.AsyncImage
@@ -1253,7 +1254,7 @@ private fun SportsAddonSourceRow(
     val scope = rememberCoroutineScope()
     Column {
         var focused by remember { mutableStateOf(false) }
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).then(initialFocus?.let { Modifier.focusRequester(it) } ?: Modifier).liveFocusOutline(focused, 4.dp)
+        Row(Modifier.glassItem(scale = 1.03f).fillMaxWidth().heightIn(min = 44.dp).then(initialFocus?.let { Modifier.focusRequester(it) } ?: Modifier).liveFocusOutline(focused, 4.dp)
             .onFocusChanged { focused = it.isFocused }.clickable {
                 if (!loading) scope.launch {
                     loading = true
@@ -1446,7 +1447,7 @@ private fun SportsActionChip(label: String, icon: androidx.compose.ui.graphics.v
     var focused by remember { mutableStateOf(false) }
     val scale by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.05f else 1f, tween(150), label = "sports-chip-scale")
     val fg = if (focused) Color(0xFF0B0B0D) else LiveColors.Fg
-    Row(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(50))
+    Row(modifier.glassItem(selected = active, shape = RoundedCornerShape(50), scale = 1f).graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(50))
         .background(if (focused) Color.White else if (active) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.07f))
         .border(1.dp, if (active && !focused) Color.White.copy(alpha = .38f) else Color.Transparent, RoundedCornerShape(50))
         .onFocusChanged { focused = it.isFocused }
@@ -1597,7 +1598,7 @@ private fun GameInfoLine(modifier: Modifier = Modifier, content: @Composable Row
 
 @Composable
 private fun PeriodRow(label: String, values: List<String>, bold: Boolean) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.glassItem(scale = 1.03f).fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = LiveColors.Fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         values.forEach { value ->
             Text(value, color = if (bold) LiveColors.Fg else LiveColors.FgDim, fontSize = 12.sp,
@@ -1611,7 +1612,7 @@ private fun PeriodRow(label: String, values: List<String>, bold: Boolean) {
 private fun StandingRow(rank: String, team: String, values: List<String>, bold: Boolean, dim: Boolean) {
     val color = if (dim) LiveColors.FgDim else LiveColors.Fg
     val weight = if (bold) FontWeight.Bold else FontWeight.Normal
-    Row(Modifier.fillMaxWidth().padding(horizontal = if (dim) 8.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.glassItem(scale = 1.03f).fillMaxWidth().padding(horizontal = if (dim) 8.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(rank, color = color, fontSize = 11.sp, fontWeight = weight, modifier = Modifier.width(26.dp))
         Text(team, color = color, fontSize = 12.sp, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         values.forEach { value ->

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,7 +38,7 @@ internal fun LiveAccountBusyPanel(
 ) {
     val shape = RoundedCornerShape(12.dp)
     Column(
-        modifier = modifier
+        modifier = modifier.glassEdge(shape = RoundedCornerShape(12.dp))
             .widthIn(max = 420.dp)
             .background(LiveColors.PanelRaised, shape)
             .border(1.dp, LiveColors.FocusRing.copy(alpha = 0.7f), shape)

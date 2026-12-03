@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -107,6 +108,7 @@ fun Toast(
                         ambientColor = Color.Black.copy(alpha = 0.32f),
                         spotColor = Color.Black.copy(alpha = 0.32f)
                     )
+                    .glassEdge(RoundedCornerShape(16.dp), popIn = true)
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xE61A1E28))
                     .border(

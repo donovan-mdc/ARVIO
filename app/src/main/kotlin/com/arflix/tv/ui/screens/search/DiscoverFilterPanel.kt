@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.search
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -194,7 +196,7 @@ internal fun DiscoverFilterPanel(
         if (target >= 0) listState.animateScrollToItem(target)
     }
     Column(
-        modifier = modifier
+        modifier = modifier.glassEdge(shape = RoundedCornerShape(12.dp))
             .fillMaxWidth()
             .background(Color(0xFF101012), RoundedCornerShape(12.dp))
             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
@@ -407,7 +409,7 @@ private fun PanelDropdownField(
 ) {
     val accent = resolveAccentColor(fallback = Color.White)
     val shape = RoundedCornerShape(8.dp)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.03f).fillMaxWidth()) {
         Text(
             field.label,
             style = ArflixTypography.caption.copy(
@@ -500,7 +502,7 @@ private fun PanelOptionChip(option: PanelOption, isVisuallyFocused: Boolean, isT
     }
     val foreground = if (option.isSelected && !isVisuallyFocused) Color.Black else Color.White
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .fillMaxWidth()
             .semantics { selected = option.isSelected; role = Role.Checkbox }
             .background(background, shape)

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.arflix.tv.R
 import com.arflix.tv.util.LocalDeviceType
@@ -76,7 +77,7 @@ internal fun FullscreenSourcesDialog(
             .focusRequester(firstFocus)
             .onGloballyPositioned { if (it.isAttached) targetPlaced = true }
         Column(
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()
+            modifier = Modifier.glassEdge(shape = RoundedCornerShape(16.dp)).widthIn(max = 560.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(LiveColors.PanelRaised)
                 .border(1.dp, LiveColors.DividerStrong, RoundedCornerShape(16.dp))

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.settings.telegram
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -722,7 +723,7 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
 private fun ActionButton(label: String, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = CircleShape, scale = 1.06f)
             .onFocusChanged { focused = it.isFocused }
             .background(Pink.copy(alpha = if (focused) 0.35f else 0.15f), CircleShape)
             .border(if (focused) 2.dp else 1.dp, if (focused) Pink else Pink.copy(alpha = 0.4f), CircleShape)

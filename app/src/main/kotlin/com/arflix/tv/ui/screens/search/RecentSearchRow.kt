@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.search
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,7 +96,7 @@ internal fun RecentSearchRow(
     fun painted(index: Int) = !isTouchDevice && isRowFocused && focusedIndex == index
     LazyRow(
         state = rowState,
-        modifier = modifier
+        modifier = modifier.glassItem(scale = 1.03f)
             .testTag("search-recent")
             .then(
                 if (!isTouchDevice && focusRequester != null) {

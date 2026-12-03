@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -364,7 +365,7 @@ private fun QuickAccessTile(
 ) {
     val tileDescription = if (enabled) "$title, $subtitle" else "$title, $subtitle (disabled)"
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.06f)
             .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(6.dp))
             .clickable(enabled = enabled, onClick = onClick)
@@ -437,7 +438,7 @@ private fun PlaylistSubwayTile(
         stringResource(R.string.live_home_current_playlist, currentProvider?.shownName() ?: allProvidersLabel)
 
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
@@ -513,7 +514,7 @@ private fun PlaylistSubwayTile(
         }
 
         if (expanded) {
-            com.arflix.tv.ui.theme.MotionDialog(
+            com.arflix.tv.ui.glass.GlassDialog(
                 onDismissRequest = { expanded = false },
                 properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
             ) {
@@ -649,7 +650,7 @@ private fun GroupPlankTile(
     val plankDescription = "$displayLabel, $channelsSubtitle"
 
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.06f)
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(6.dp))
             .combinedClickable(

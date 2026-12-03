@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.player.tv
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -129,7 +130,7 @@ private fun TvSubtitleSettingRow(
     val valueColor = if (selected) accent else Color.White
 
     Column(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(rowBg, RoundedCornerShape(12.dp))
             .clickable(
@@ -377,7 +378,7 @@ fun TvTabButton(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(selected = isSelected, shape = RoundedCornerShape(16.dp), scale = 1.06f)
             .clickable { onClick() }
             .background(
                 if (isSelected) Color.White.copy(alpha = 0.2f) else Color.Transparent,
@@ -410,7 +411,7 @@ fun TvTrackMenuItem(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(focused = isFocused, selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .clickable { onClick() }
             .background(

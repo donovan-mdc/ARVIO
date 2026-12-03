@@ -2,6 +2,7 @@
 
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -551,7 +552,7 @@ private fun GuideTimelinePill(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .clip(RoundedCornerShape(12.dp))
             .background(accent.copy(alpha = 0.13f))
             .padding(horizontal = 8.dp, vertical = 7.dp),
@@ -605,7 +606,7 @@ private fun GuideProgramRow(
     val scale = playerFocusScale(focused, 1.015f)
 
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1f)
             .fillMaxWidth()
             .graphicsLayer {
                 scaleX = scale
@@ -794,7 +795,7 @@ private fun GuideEmptyState(
 @Composable
 private fun GuideChip(label: String, fg: Color, bg: Color) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .clip(RoundedCornerShape(8.dp))
             .background(bg)
             .padding(horizontal = 6.dp, vertical = 2.dp),

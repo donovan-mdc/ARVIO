@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -156,7 +157,7 @@ private fun TrackRow(
     val fg = if (focused) Color(0xFF0B0B0C) else LiveColors.Fg
     val scale = playerFocusScale(focused, 1.02f)
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1f)
             .fillMaxWidth()
             .graphicsLayer {
                 scaleX = scale

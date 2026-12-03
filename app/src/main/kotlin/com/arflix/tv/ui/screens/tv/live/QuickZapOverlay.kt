@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -368,7 +370,7 @@ private fun CategorySidebarPanel(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.glassEdge(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.Start
     ) {
@@ -419,7 +421,7 @@ private fun NonFocusedCategoryRow(label: String) {
 @Composable
 private fun FocusedCategoryRow(label: String, isFocused: Boolean) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(8.dp))
@@ -480,7 +482,7 @@ private fun ChannelColumnPanel(
     val nowMs = System.currentTimeMillis()
     fun nowNextOf(id: String): IptvNowNext? = nowNextMap[id]?.atTime(nowMs)
     Column(
-        modifier = modifier,
+        modifier = modifier.glassEdge(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

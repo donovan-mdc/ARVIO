@@ -2,6 +2,7 @@
 
 package com.arflix.tv.ui.screens.player.tv
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -102,7 +103,7 @@ fun TvSkipIntroButton(
         modifier = modifier
     ) {
         Box(
-            modifier = Modifier
+            modifier = Modifier.glassItem(shape = RoundedCornerShape(16.dp), scale = 1f)
                 .focusRequester(focusRequester)
                 .onFocusChanged { isFocused = it.isFocused }
                 .onKeyEvent { event ->

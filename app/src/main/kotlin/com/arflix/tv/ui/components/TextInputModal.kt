@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPanel
 import android.text.InputType
 import android.view.KeyEvent
@@ -352,7 +353,7 @@ private fun ActionButton(
     onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .width(120.dp)
             .height(48.dp)
             .background(

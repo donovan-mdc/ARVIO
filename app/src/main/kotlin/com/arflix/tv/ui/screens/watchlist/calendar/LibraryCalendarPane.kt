@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.watchlist.calendar
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
@@ -36,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
@@ -428,7 +431,7 @@ private fun CalendarButton(label: String, modifier: Modifier = Modifier, selecte
     val background = if (active) Color.White else if (touch && dropdown) BackgroundElevated else Color.Transparent
     val foreground = if (active) Color.Black else Color.White
     val border = if (touch && dropdown) null else BorderStroke(0.6.dp, if (active) Color.White else BorderLight)
-    Row(modifier.heightIn(min = if (touch) 44.dp else 0.dp).onFocusChanged { focused = it.isFocused }.clip(shape)
+    Row(modifier.glassItem(selected = selected, shape = CircleShape, scale = 1.06f).heightIn(min = if (touch) 44.dp else 0.dp).onFocusChanged { focused = it.isFocused }.clip(shape)
         .then(if (border != null) Modifier.border(border, shape) else Modifier)
         .background(background)
         .clickable(onClick = onClick).padding(horizontal = if (touch) 14.dp else 16.dp, vertical = if (touch) 8.dp else 3.dp),
@@ -553,7 +556,7 @@ private fun CalendarReleaseCardBody(card: CalendarCard, timezone: ZoneId, locale
     compact: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val release = card.lead
     var focused by remember { mutableStateOf(false) }
-    Column(modifier.width(width).testTag("calendar-release-${release.id}").onFocusChanged { focused = it.isFocused }
+    Column(modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.06f).width(width).testTag("calendar-release-${release.id}").onFocusChanged { focused = it.isFocused }
         .clip(RoundedCornerShape(6.dp)).border(if (focused) 1.5.dp else 0.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(6.dp))
         .clickable(onClick = onClick)) {
         Box(Modifier.fillMaxWidth().height(if (compact) 112.dp else 84.dp).clip(RoundedCornerShape(5.dp))) {

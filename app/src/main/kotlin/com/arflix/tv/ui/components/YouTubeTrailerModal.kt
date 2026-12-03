@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -471,7 +473,7 @@ fun YouTubeTrailerModal(
 
     val videoSurface: @Composable (Modifier) -> Unit = { modifier ->
         Box(
-            modifier = modifier
+            modifier = modifier.glassEdge()
                 .background(Color.Black)
         ) {
             if (!playbackError) {
@@ -741,7 +743,7 @@ fun YouTubeTrailerModal(
 @Composable
 private fun TrailerCloseButton(onClose: () -> Unit) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = CircleShape, scale = 1.06f)
             .size(44.dp)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.18f))
@@ -771,7 +773,7 @@ private fun YouTubeStripButton(
     onBack: () -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .clip(RoundedCornerShape(8.dp))
             .background(
                 if (isFocused) ArvioSkin.colors.focusOutline else Color.White.copy(alpha = 0.12f)

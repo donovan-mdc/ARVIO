@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -57,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arflix.tv.ui.focus.isRtlLayout
 import com.arflix.tv.ui.focus.mirrorHorizontalForRtl
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import com.arflix.tv.BuildConfig
@@ -197,7 +199,7 @@ fun AppUpdateModal(
     ) {
         ModalScrim(onDismiss = onDismiss) {
             Column(
-                modifier = Modifier
+                modifier = Modifier.glassEdge(shape = RoundedCornerShape(16.dp))
                     .then(
                         if (LocalDeviceType.current.isTouchDevice()) Modifier.fillMaxWidth(0.92f).widthIn(max = 600.dp)
                         else Modifier.width(760.dp)
@@ -443,7 +445,7 @@ private fun UpdateActionButton(
     }
 
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .clip(RoundedCornerShape(12.dp))
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)

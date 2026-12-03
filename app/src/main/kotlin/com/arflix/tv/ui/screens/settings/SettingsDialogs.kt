@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassPopIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,7 +79,8 @@ internal fun ModalScrim(
         contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier.clickable(
+            // ARVIO+ Liquid Glass: settings dialogs pop in (no-op with glass off).
+            modifier = Modifier.glassPopIn().clickable(
                 interactionSource = contentInteraction,
                 indication = null,
                 onClick = {}

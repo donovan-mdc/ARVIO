@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
@@ -51,7 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
@@ -77,7 +79,7 @@ internal fun RecordingsDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val first = remember { FocusRequester() }
         LaunchedEffect(recordings.isEmpty()) { runCatching { first.requestFocus() } }
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(24.dp).clip(RoundedCornerShape(8.dp))
+        Column(Modifier.glassEdge(shape = RoundedCornerShape(8.dp)).widthIn(max = 640.dp).fillMaxWidth().padding(24.dp).clip(RoundedCornerShape(8.dp))
             .background(LiveColors.Panel).border(1.dp, LiveColors.DividerStrong, RoundedCornerShape(8.dp)).padding(16.dp)) {
             Text(stringResource(R.string.recordings_title), color = LiveColors.Fg, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.recordings_storage_hint), color = LiveColors.FgDim, fontSize = 11.sp, lineHeight = 14.sp,
@@ -172,7 +174,7 @@ private fun recordingStatusLine(recording: LiveRecording, format: DateFormat): S
 @Composable
 private fun RecordingActionRow(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(6.dp))
+    Row(modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.03f).fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(6.dp))
         .background(if (focused) LiveColors.FocusBg else Color.Transparent)
         .border(1.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(6.dp))
         .onFocusChanged { focused = it.isFocused }

@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.details
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.glass.glassPanel
 import com.arflix.tv.ui.glass.glassRimOverlay
 import com.arflix.tv.ui.focus.TvPivotScroll
@@ -4364,7 +4365,7 @@ internal fun SeasonButton(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
-            modifier = Modifier.heightIn(min = if (LocalDeviceType.current.isTouchDevice()) 48.dp else 36.dp),
+            modifier = Modifier.glassItem(focused = isFocused, selected = isSelected, shape = CircleShape, scale = 1.06f).heightIn(min = if (LocalDeviceType.current.isTouchDevice()) 48.dp else 36.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -4483,7 +4484,7 @@ private fun CircularCastCard(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = CircleShape, scale = 1f)
             .width(90.dp)
             .clickable { onClick() }
     ) {
@@ -4567,7 +4568,7 @@ private fun CircularCastCard(
 @Composable
 private fun MetaPill(text: String) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
             .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
             .padding(horizontal = 12.dp, vertical = 6.dp)

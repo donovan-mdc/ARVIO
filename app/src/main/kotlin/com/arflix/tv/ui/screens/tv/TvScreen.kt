@@ -3,6 +3,8 @@
 
 package com.arflix.tv.ui.screens.tv
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import android.app.ActivityManager
 import android.content.Context
 import android.os.SystemClock
@@ -1591,7 +1593,7 @@ private fun GroupRailItem(
 
     Box {
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(if (isFocused) accent.copy(alpha = 0.2f) else Color.Transparent)
@@ -1871,7 +1873,7 @@ private fun GuidePanel(
 
     // Seamless guide - no background box
     Column(
-        modifier = modifier
+        modifier = modifier.glassEdge()
             .fillMaxWidth()
             .padding(start = 2.dp, end = 4.dp)
     ) {
@@ -2006,7 +2008,7 @@ private fun GuideChannelRow(
     }
 
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(focused = isFocused, shape = RoundedCornerShape(8.dp), scale = 1.03f)
             .fillMaxWidth()
             .height(if (isMobile) 44.dp else 56.dp)
             .clip(RoundedCornerShape(8.dp))

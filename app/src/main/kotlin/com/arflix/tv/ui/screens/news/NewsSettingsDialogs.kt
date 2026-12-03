@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.news
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,7 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
@@ -150,7 +152,7 @@ private fun NewsTopicsDialog(topics: List<NewsTopic>, onToggleTopic: (NewsTopic?
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         NewsDialogFrame(stringResource(R.string.news_topics_section), stringResource(R.string.news_topics_desc),
             "news-topics-dialog", fillHeight = false) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            FlowRow(Modifier.glassEdge().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OledControl(stringResource(R.string.news_topic_all), selected = topics.isEmpty(),
                     modifier = Modifier.focusRequester(first).testTag("news-topic-all"), onClick = { onToggleTopic(null) })
@@ -210,7 +212,7 @@ private fun NewsSourcesDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         NewsDialogFrame(stringResource(R.string.news_sources_section), stringResource(R.string.news_sources_desc),
             "news-sources-dialog", fillHeight = true) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp),
+            Row(Modifier.glassEdge().fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OledControl(stringResource(R.string.news_sources_selected, selection.selectedIds.size), compact = true,
                     selected = filter == SourceFilter.Selected,
@@ -280,7 +282,7 @@ private const val CUSTOM_HEADER = "custom"
 private fun NewsSourceRow(provider: NewsProvider, position: Int?, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val accent = resolveAccentColor(Color.White)
-    Row(modifier.onFocusChanged { focused = it.isFocused }
+    Row(modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.03f).onFocusChanged { focused = it.isFocused }
         .clip(RoundedCornerShape(8.dp))
         .background(if (focused) Color.White.copy(alpha = 0.14f) else Color.Transparent)
         .border(2.dp, if (focused) accent else Color.Transparent, RoundedCornerShape(8.dp))

@@ -2,6 +2,7 @@
 
 package com.arflix.tv.ui.screens.home
 
+import com.arflix.tv.ui.glass.glassItem
 import com.arflix.tv.ui.screens.tv.live.withLiveSubtitleDefault
 import com.arflix.tv.ui.components.LocalBottomBarInset
 import com.arflix.tv.ui.components.LocalBottomBarHeight
@@ -4538,7 +4539,7 @@ private fun IncludedWithPrimeBadge() {
 @Composable
 private fun MetaPill(text: String) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(8.dp), scale = 1.06f)
             .background(
                 color = Color.White.copy(alpha = 0.2f),
                 shape = RoundedCornerShape(8.dp)

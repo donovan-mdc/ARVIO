@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -354,7 +355,7 @@ private fun SearchResultRow(
 ) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .height(64.dp)
             .clip(RoundedCornerShape(12.dp))

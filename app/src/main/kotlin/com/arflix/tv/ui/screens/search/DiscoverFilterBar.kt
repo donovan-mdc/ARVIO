@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.search
 
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -180,7 +181,7 @@ internal fun IconFilterChip(
     }
     val text = chip.value?.takeIf { chip.isSet && it.isNotBlank() } ?: chip.label
     Box(
-        modifier = modifier
+        modifier = modifier.glassItem(scale = 1f)
             .semantics(mergeDescendants = true) {
                 selected = chip.isSet
                 role = Role.Tab

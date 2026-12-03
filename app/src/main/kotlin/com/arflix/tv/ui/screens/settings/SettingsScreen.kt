@@ -1,4 +1,19 @@
 package com.arflix.tv.ui.screens.settings
+import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassPanel
+import com.arflix.tv.ui.glass.glassContentSize
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassPopIn
+import com.arflix.tv.ui.glass.glassSlideIn
+import com.arflix.tv.ui.glass.glassPillHost
+import com.arflix.tv.ui.glass.glassPillTarget
+import com.arflix.tv.ui.glass.rememberGlassPillState
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TableRows
+import androidx.compose.ui.text.font.FontWeight
+import com.arflix.tv.data.model.AnimeStructuringStyle
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
@@ -1483,10 +1498,22 @@ fun SettingsScreen(
                     .padding(start = 34.dp, end = 42.dp, bottom = 28.dp)
             ) {
                 // Settings internal sidebar
+                val sectionPill = rememberGlassPillState()
+                val lastContentSection = remember { intArrayOf(contentSectionIndex) }
+                val contentForward = contentSectionIndex >= lastContentSection[0]
+                androidx.compose.runtime.SideEffect { lastContentSection[0] = contentSectionIndex }
                 Column(
                     modifier = Modifier
                         .width(236.dp)
                         .fillMaxSize()
+                        // ARVIO+ Liquid Glass: the section column sits on a glass panel (nothing with glass off).
+                        .then(
+                            if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) Modifier
+                                .glassPanel(RoundedCornerShape(16.dp), Color(0xFF050505), Color.White.copy(alpha = 0.07f), fillAlpha = 0.62f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .padding(vertical = 18.dp, horizontal = 10.dp)
+                            else Modifier
+                        )
                 ) {
                     val availableUpdate = uiState.updateStatus as? com.arflix.tv.updater.UpdateStatus.UpdateAvailable
                     SettingsSidebarHeader(availableUpdate?.update?.tag)
@@ -1498,12 +1525,15 @@ fun SettingsScreen(
                             .onGloballyPositioned { sectionFocusTracker.viewport = it }
                             .scrollEdgeFade(sectionScrollState, appBackgroundDark())
                             .verticalScroll(sectionScrollState)
+                            // Liquid Glass: one pill glides between sections on a spring.
+                            .glassPillHost(sectionPill, RoundedCornerShape(12.dp), focused = activeZone == Zone.SECTION)
                     ) {
                       SettingsRecomposeScope {
                         SettingsFindItem(isFocused = activeZone == Zone.SECTION && isFindFocused, onClick = { showFind = true })
                         sections.forEachIndexed { index, section ->
                             SettingsSectionItem(
-                                modifier = Modifier.onGloballyPositioned { sectionFocusTracker.coordinates[index] = it },
+                                modifier = Modifier.onGloballyPositioned { sectionFocusTracker.coordinates[index] = it }
+                                    .glassPillTarget(sectionPill, sectionIndex == index),
                                 icon = tvSettingsMenuIcon(section),
                                 title = tvSettingsSectionTitle(section),
                                 isSelected = sectionIndex == index,
@@ -1533,11 +1563,15 @@ fun SettingsScreen(
                 }
 
                 // Content area
+                val glassContentSlide = com.arflix.tv.ui.glass.LocalLiquidGlass.current && !com.arflix.tv.ui.glass.LocalReduceMotion.current
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
                         .testTag("settings-content")
+                        // Liquid Glass: each sub-page slides + fades in (250 ms) from the side it came from
+                        // (a no-op with glass off, where the upstream panel fade below runs alone).
+                        .glassSlideIn(Pair(contentSectionIndex, showIptvCategoriesSettings), contentForward)
                         // While the user steps through the section column the panel does not
                         // change (it follows after SETTINGS_SECTION_SETTLE_MS). Keep it in a
                         // cached layer then, so each step redraws only the column instead of
@@ -1548,7 +1582,7 @@ fun SettingsScreen(
                             } else {
                                 CompositingStrategy.Auto
                             }
-                            val fade = panelFade.value
+                            val fade = if (glassContentSlide) 1f else panelFade.value
                             alpha = fade
                             translationY = (1f - fade) * com.arflix.tv.ui.theme.Motion.PANEL_OFFSET_DP * this.density
                         }

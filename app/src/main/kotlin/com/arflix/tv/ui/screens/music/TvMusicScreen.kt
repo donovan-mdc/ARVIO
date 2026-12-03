@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.music
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -158,7 +160,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1602,7 +1604,7 @@ private fun TvQueuePanel(playback: MusicPlaybackState, accent: Color, viewModel:
     }
     val upNext = playback.upNext
     Column(
-        Modifier.width(520.dp).fillMaxHeight().background(Color(0xFF0B0B0B)).padding(top = 40.dp).testTag("tv-music-queue-panel"),
+        Modifier.glassEdge(shape = RoundedCornerShape(6.dp)).width(520.dp).fillMaxHeight().background(Color(0xFF0B0B0B)).padding(top = 40.dp).testTag("tv-music-queue-panel"),
     ) {
         Text(stringResource(R.string.music_queue), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 32.dp))
@@ -1753,7 +1755,9 @@ internal fun TvFocusBox(
     Box(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .then(if (ring && focused) Modifier.border(2.5.dp, FocusRing, shape) else Modifier)
+            // Liquid Glass: smoked fill, sheen and a rim that brightens on focus replace the ring.
+            .glassItem(focused = focused, shape = shape, scale = 1f)
+            .then(if (ring && focused && !com.arflix.tv.ui.glass.LocalLiquidGlass.current) Modifier.border(2.5.dp, FocusRing, shape) else Modifier)
             .clip(shape)
             .focusRequester(requester)
             .onFocusChanged { if (focused != it.isFocused) { focused = it.isFocused; onFocus(it.isFocused) } }
@@ -2068,7 +2072,7 @@ internal fun TvChoiceDialog(
             runCatching { first.requestFocus() }
         }
         Column(
-            Modifier.widthIn(min = 360.dp, max = 520.dp).clip(RoundedCornerShape(18.dp)).background(BackgroundElevated)
+            Modifier.glassEdge(shape = RoundedCornerShape(18.dp)).widthIn(min = 360.dp, max = 520.dp).clip(RoundedCornerShape(18.dp)).background(BackgroundElevated)
                 .onPreviewKeyEvent { event ->
                     if (event.key != Key.DirectionCenter && event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
                     if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) armed = true

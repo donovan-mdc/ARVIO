@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
@@ -88,7 +90,7 @@ fun PhoneInputButton(
     val isFocused = focused ?: hasFocus
     val shape = RoundedCornerShape(12.dp)
     Row(
-        modifier = modifier
+        modifier = modifier.glassItem(focused = focused, shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .clip(shape)
             .background(if (isFocused) Color.White else Color.Black.copy(alpha = 0.82f), shape)
             .border(1.dp, if (isFocused) Color.White else Color.White.copy(alpha = 0.14f), shape)
@@ -169,7 +171,7 @@ fun PhoneInputPanel(
         return
     }
     Row(
-        modifier = modifier
+        modifier = modifier.glassEdge(shape = RoundedCornerShape(12.dp))
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Color.White.copy(alpha = 0.05f))

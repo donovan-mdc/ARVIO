@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.screens.tv.live
 
+import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -39,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.arflix.tv.R
@@ -94,7 +96,7 @@ internal fun SportsTeamPagesDialog(follows: List<SportsFollow>, onDismiss: () ->
             withFrameNanos { }
             runCatching { initial.requestFocus() }
         }
-        Box(Modifier
+        Box(Modifier.glassEdge(shape = RoundedCornerShape(20.dp))
             .graphicsLayer { alpha = shown.value; translationY = (1f - shown.value) * 20.dp.toPx() }
             .fillMaxWidth(if (touch) .96f else .92f).fillMaxHeight(if (touch) .92f else .9f)
             .widthIn(max = 1100.dp)
@@ -148,7 +150,7 @@ private fun SportsTeamListItem(team: SportsFollow, selected: Boolean, modifier: 
     val bg by animateColorAsState(if (focused) Color.White else if (selected) Color.White.copy(alpha = .10f) else Color.Transparent,
         tween(120), label = "sports-team-item")
     val mark by rememberSportsTeamMark(team.name, null, team.guideSport())
-    Row(modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(12.dp)).background(bg)
+    Row(modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f).fillMaxWidth().height(54.dp).clip(RoundedCornerShape(12.dp)).background(bg)
         .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
         .clickable(onClick = onFocus).padding(horizontal = 10.dp).testTag("sports-team-item"),
         verticalAlignment = Alignment.CenterVertically) {
@@ -166,7 +168,7 @@ private fun SportsTeamListItem(team: SportsFollow, selected: Boolean, modifier: 
 @Composable
 private fun SportsTeamChip(team: SportsFollow, selected: Boolean, onClick: () -> Unit) {
     val mark by rememberSportsTeamMark(team.name, null, team.guideSport())
-    Row(Modifier.height(40.dp).clip(RoundedCornerShape(20.dp))
+    Row(Modifier.glassItem(selected = selected, shape = RoundedCornerShape(20.dp), scale = 1.06f).height(40.dp).clip(RoundedCornerShape(20.dp))
         .background(if (selected) Color.White else Color.White.copy(alpha = .08f)).clickable(onClick = onClick)
         .padding(start = 6.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         SportsTeamMarkView(team.name, mark, 28.dp)
@@ -274,7 +276,7 @@ private fun SportsTeamStat(label: String, value: String) {
 
 @Composable
 private fun SportsResultTile(result: String, size: Dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(6.dp)).background(resultColor(result)), contentAlignment = Alignment.Center) {
+    Box(Modifier.glassItem(shape = RoundedCornerShape(6.dp), scale = 1.06f).size(size).clip(RoundedCornerShape(6.dp)).background(resultColor(result)), contentAlignment = Alignment.Center) {
         Text(result, color = Color.White, fontSize = (size.value * .46f).sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
@@ -345,7 +347,7 @@ private fun SportsResultCard(game: SportsTeamGame, sport: GuideSport?, modifier:
     val mark by rememberSportsTeamMark(game.opponent, game.opponentBadge, sport)
     val own = if (game.home) game.homeScore else game.awayScore
     val other = if (game.home) game.awayScore else game.homeScore
-    Column(modifier.height(84.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = .05f)).drawWithCache {
+    Column(modifier.glassItem(shape = RoundedCornerShape(12.dp), scale = 1.06f).height(84.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = .05f)).drawWithCache {
         val bar = 3.dp.toPx()
         val color = resultColor(game.result)
         onDrawBehind { drawRect(color, topLeft = Offset(0f, size.height - bar), size = androidx.compose.ui.geometry.Size(size.width, bar)) }
@@ -381,7 +383,7 @@ private fun SportsStandingLine(row: SportsTeamStanding) {
 private fun SportsTableRow(rank: String, team: String?, badge: String?, played: String, diff: String, points: String, header: Boolean, highlight: Boolean) {
     val dim = if (header) LiveColors.FgMute else LiveColors.FgDim
     val strong = if (header) LiveColors.FgMute else LiveColors.Fg
-    Row(Modifier.fillMaxWidth().height(if (header) 26.dp else 32.dp)
+    Row(Modifier.glassItem(scale = 1.03f).fillMaxWidth().height(if (header) 26.dp else 32.dp)
         .then(if (highlight) Modifier.background(Brush.horizontalGradient(listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .06f)))) else Modifier)
         .drawWithCache {
             val bar = 3.dp.toPx()

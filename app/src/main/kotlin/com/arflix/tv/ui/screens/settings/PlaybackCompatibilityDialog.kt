@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arflix.tv.ui.theme.MotionDialog as Dialog
+import com.arflix.tv.ui.glass.GlassDialog as Dialog
 import com.arflix.tv.R
 import com.arflix.tv.ui.screens.player.PlaybackCompatibility
 import com.arflix.tv.ui.screens.player.PlaybackFormatCheck
@@ -56,7 +57,7 @@ internal fun PlaybackCompatibilityDialog(onDismiss: () -> Unit) {
     val displayed = report?.let { base -> testResults?.let { "$base\n\n$it" } ?: base }
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(16.dp), color = BackgroundElevated, contentColor = Color.White) {
-            Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.glassEdge(shape = RoundedCornerShape(16.dp)).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.playback_compatibility), fontSize = 20.sp)
                 Text(
                     displayed ?: stringResource(R.string.playback_compatibility_checking),

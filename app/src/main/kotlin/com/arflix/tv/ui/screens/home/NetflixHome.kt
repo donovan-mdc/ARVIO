@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.home
 
+import com.arflix.tv.ui.glass.glassItem
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -1063,7 +1064,7 @@ internal fun NetflixBillboardButton(
 ) {
     val content = if (highlighted) Color.Black else Color.White
     Row(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(50), scale = 1.06f)
             .clip(RoundedCornerShape(50))
             .background(if (highlighted) Color.White else Color.White.copy(alpha = 0.22f))
             .padding(horizontal = 22.dp, vertical = 9.dp),
@@ -2007,7 +2008,7 @@ private fun NetflixFeaturedCard(
         }
     }
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(10.dp), scale = 1.06f)
             .width(width)
             .height(height)
             // The row's window draws the focus ring.
@@ -2138,7 +2139,7 @@ private fun NetflixChannelCard(
     onMediaPlaced: ((LayoutCoordinates) -> Unit)?
 ) {
     Box(
-        modifier = Modifier
+        modifier = Modifier.glassItem(shape = RoundedCornerShape(7.dp), scale = 1.06f)
             .width(width)
             .height(height)
             .then(if (isFocused) Modifier.netflixFocusRing(focusRingColor()) else Modifier)

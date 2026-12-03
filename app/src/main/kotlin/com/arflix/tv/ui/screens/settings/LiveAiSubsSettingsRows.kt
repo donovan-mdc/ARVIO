@@ -1,5 +1,6 @@
 package com.arflix.tv.ui.screens.settings
 
+import com.arflix.tv.ui.glass.glassItem
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -107,7 +108,7 @@ internal fun LiveAiSubsTvRow(index: Int, isFocused: Boolean, modifier: Modifier)
             isEnabled = settings.enabled,
             isFocused = isFocused,
             onToggle = { onLiveAiSubsRowClick(context, 51) },
-            modifier = modifier,
+            modifier = modifier.glassItem(focused = isFocused, scale = 1.03f),
         )
         52 -> SettingsToggleRow(
             title = stringResource(R.string.live_ai_subs_auto_title),
