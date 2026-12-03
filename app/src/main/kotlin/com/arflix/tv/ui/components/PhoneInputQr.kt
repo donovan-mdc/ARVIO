@@ -90,7 +90,7 @@ fun PhoneInputButton(
     val isFocused = focused ?: hasFocus
     val shape = RoundedCornerShape(12.dp)
     Row(
-        modifier = modifier.glassItem(focused = focused, shape = RoundedCornerShape(12.dp), scale = 1.06f)
+        modifier = modifier.glassItem(focused = focused == true, shape = RoundedCornerShape(12.dp), scale = 1.06f)
             .clip(shape)
             .background(if (isFocused) Color.White else Color.Black.copy(alpha = 0.82f), shape)
             .border(1.dp, if (isFocused) Color.White else Color.White.copy(alpha = 0.14f), shape)
