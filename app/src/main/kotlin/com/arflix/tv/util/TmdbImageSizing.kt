@@ -22,6 +22,49 @@ object TmdbImageSizing {
         /** Backdrops and episode stills (both 16:9). */
         BACKDROP(intArrayOf(300, 780, 1280), 16f / 9f),
         POSTER(intArrayOf(92, 154, 185, 342, 500, 780), 2f / 3f),
+        /** Clear logos (transparent PNG, drawn with Fit, so only the width matters). */
+        LOGO(intArrayOf(92, 154, 185, 300, 500), 0f),
+        /** Cast/crew profile photos. */
+        PROFILE(intArrayOf(45, 185), 2f / 3f),
+    }
+
+    /**
+     * Picks a kind for a URL when the call site did not say: transparent PNG/SVG → logo,
+     * a portrait slot → poster, anything else → backdrop.
+     */
+    fun guessKind(url: String, slotWidthPx: Int, slotHeightPx: Int): Kind = when {
+        url.endsWith(".png", ignoreCase = true) -> Kind.LOGO
+        slotHeightPx > 0 && slotHeightPx > slotWidthPx -> Kind.POSTER
+        else -> Kind.BACKDROP
+    }
+
+    /**
+     * Coil interceptor applied to every image request: rewrites TMDB URLs to the smallest bucket
+     * covering the size Coil resolved for the target (on-screen px). Call sites that already sized
+     * the URL are unaffected (a URL is never upsized). [maxWidthPx] caps TV requests at w1280.
+     */
+    class CoilInterceptor(private val maxWidthPx: Int) : coil.intercept.Interceptor {
+        override suspend fun intercept(chain: coil.intercept.Interceptor.Chain): coil.request.ImageResult {
+            val request = chain.request
+            val url = when (val d = request.data) {
+                is String -> d
+                is android.net.Uri -> d.toString()
+                else -> null
+            }
+            if (url == null || !url.contains("image.tmdb.org/t/p/") || url.endsWith(".svg", true)) {
+                return chain.proceed(request)
+            }
+            val w = (chain.size.width as? coil.size.Dimension.Pixels)?.px ?: 0
+            val h = (chain.size.height as? coil.size.Dimension.Pixels)?.px ?: 0
+            val kind = guessKind(url, w, h)
+            val sized = if (w > 0 || h > 0) {
+                forSlot(url, if (w > 0) w else ceil(h * kind.aspect).toInt().coerceAtLeast(1), h, kind, maxWidthPx)
+            } else {
+                // Unknown target size: default per kind instead of `original`.
+                forSlot(url, when (kind) { Kind.LOGO -> 500; Kind.PROFILE -> 185; Kind.POSTER -> 500; else -> 1280 }, 0, kind, maxWidthPx)
+            }
+            return chain.proceed(if (sized == url) request else request.newBuilder().data(sized).build())
+        }
     }
 
     /**
@@ -59,7 +102,7 @@ object TmdbImageSizing {
 
         // A crop fills the slot on its tighter axis, so a wide image in a tall slot needs more width.
         val neededWidth = minOf(
-            maxOf(slotWidthPx, ceil(slotHeightPx.coerceAtLeast(0) * kind.aspect).toInt()),
+            maxOf(slotWidthPx, if (kind.aspect > 0f) ceil(slotHeightPx.coerceAtLeast(0) * kind.aspect).toInt() else 0),
             maxWidthPx.coerceAtLeast(1)
         )
         val chosenWidth = kind.widths.firstOrNull { it >= neededWidth }

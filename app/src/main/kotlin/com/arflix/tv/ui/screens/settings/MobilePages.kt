@@ -90,7 +90,7 @@ internal object MobilePages {
 
 /** Settings for the big screen: a phone neither shows nor needs them. */
 private val NOT_ON_PHONES = setOf(
-    49, HOME_BILLBOARD_ROW, TITLE_COLORS_ROW, LIGHT_MODE_ROW, 47, 27, 26, 55, P2P_TORRENTS_ROW, LIQUID_GLASS_ROW, LIVE_TIMESHIFT_ROW, 37,
+    49, HOME_BILLBOARD_ROW, TITLE_COLORS_ROW, LIGHT_MODE_ROW, 47, 27, 26, 55, P2P_TORRENTS_ROW, LIQUID_GLASS_ROW, APP_FONT_ROW, LIVE_TIMESHIFT_ROW, 37,
     // The app version stands on the System page itself.
     LINK_UPDATES_ROW,
 )

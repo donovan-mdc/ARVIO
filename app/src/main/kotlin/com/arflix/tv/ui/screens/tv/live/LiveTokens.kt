@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arflix.tv.ui.skin.LocalAccentColorOverride
 import com.arflix.tv.ui.theme.InterFontFamily
+import com.arflix.tv.ui.theme.AppFontSettings
 
 // ARVIO Live TV — design tokens. OKLCH reference kept in spec.md §2.
 // Mapped from handoff/tokens.kt. `InterFontFamily` ships; JetBrains Mono
@@ -72,15 +73,15 @@ internal val LiveFontFamily: FontFamily = if (android.os.Build.VERSION.SDK_INT >
 
 object LiveType {
     // Fixed readable sizes; row geometry does not change with focus.
-    val ChannelName  = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, fontWeight = FontWeight.W600, letterSpacing = 0.sp, lineHeight = 15.sp)
-    val ProgramTitle = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 13.sp)
-    val CellTitle    = TextStyle(fontFamily = InterFontFamily, fontSize = 11.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 14.sp)
-    val BodySynopsis = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, fontWeight = FontWeight.W400, letterSpacing = 0.sp, lineHeight = 13.sp)
-    val CatLabel     = TextStyle(fontFamily = LiveFontFamily, fontSize = 12.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 15.sp)
-    val SectionTag   = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, fontWeight = FontWeight.W600, letterSpacing = 0.sp, lineHeight = 13.sp)
-    val Badge        = TextStyle(fontFamily = InterFontFamily, fontSize = 9.sp, fontWeight = FontWeight.W600, letterSpacing = 0.sp, lineHeight = 12.sp)
-    val TimeMono     = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 13.sp)
-    val NumberMono   = TextStyle(fontFamily = InterFontFamily, fontSize = 9.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 12.sp)
+    val ChannelName: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 12.sp, fontWeight = FontWeight.W600, letterSpacing = 0.sp, lineHeight = 15.sp)
+    val ProgramTitle: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 10.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 13.sp)
+    val CellTitle: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 11.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 14.sp)
+    val BodySynopsis: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 10.sp, fontWeight = FontWeight.W400, letterSpacing = 0.sp, lineHeight = 13.sp)
+    val CatLabel: TextStyle get() = TextStyle(fontFamily = if (AppFontSettings.isInter) LiveFontFamily else AppFontSettings.family, fontSize = 12.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 15.sp)
+    val SectionTag: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 10.sp, fontWeight = FontWeight.W600, letterSpacing = 0.sp, lineHeight = 13.sp)
+    val Badge: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 9.sp, fontWeight = FontWeight.W600, letterSpacing = 0.sp, lineHeight = 12.sp)
+    val TimeMono: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 10.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 13.sp)
+    val NumberMono: TextStyle get() = TextStyle(fontFamily = AppFontSettings.family, fontSize = 9.sp, fontWeight = FontWeight.W500, letterSpacing = 0.sp, lineHeight = 12.sp)
 }
 
 /**

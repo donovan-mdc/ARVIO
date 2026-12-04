@@ -1120,6 +1120,7 @@ fun SettingsScreen(
                                                 AUTO_SOURCE_FAILOVER_ROW -> viewModel.setAutoSourceFailover(!uiState.autoSourceFailover)
                                                 P2P_TORRENTS_ROW -> com.arflix.tv.p2p.P2pSettings.toggle()
                                                 LIQUID_GLASS_ROW -> com.arflix.tv.ui.glass.GlassSettings.toggle()
+                                                APP_FONT_ROW -> com.arflix.tv.ui.theme.AppFontSettings.toggle()
                                                 EXTERNAL_PLAYER_ROW -> viewModel.setExternalPlayer(!uiState.externalPlayer)
                                                 4 -> openChoice(R.string.subtitle_size)
                                                 5 -> openChoice(R.string.subtitle_color)

@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.sp
 object ArflixTypography {
 
     // Hero title (large display) - reduced from 72sp
-    val heroTitle = TextStyle(
-        fontFamily = InterFontFamily,
+    val heroTitle: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Black,
         fontSize = 48.sp,
         letterSpacing = (-1).sp,
@@ -19,8 +19,8 @@ object ArflixTypography {
     )
 
     // Section headers - reduced from 28sp
-    val sectionTitle = TextStyle(
-        fontFamily = InterFontFamily,
+    val sectionTitle: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
         letterSpacing = 0.5.sp,  // Added letter spacing for premium feel
@@ -28,8 +28,8 @@ object ArflixTypography {
     )
 
     // Card titles - slightly larger for TV visibility
-    val cardTitle = TextStyle(
-        fontFamily = InterFontFamily,
+    val cardTitle: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.SemiBold,  // Changed from Bold for softer look
         fontSize = 15.sp,  // Increased from 14sp
         letterSpacing = 0.sp,
@@ -37,8 +37,8 @@ object ArflixTypography {
     )
 
     // Body text - reduced from 16sp
-    val body = TextStyle(
-        fontFamily = InterFontFamily,
+    val body: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         letterSpacing = 0.sp,
@@ -46,8 +46,8 @@ object ArflixTypography {
     )
 
     // Body large (for hero overview) - reduced from 24sp
-    val bodyLarge = TextStyle(
-        fontFamily = InterFontFamily,
+    val bodyLarge: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Medium,
         fontSize = 18.sp,
         letterSpacing = 0.sp,
@@ -55,8 +55,8 @@ object ArflixTypography {
     )
 
     // Caption / small text - reduced from 12sp
-    val caption = TextStyle(
-        fontFamily = InterFontFamily,
+    val caption: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         letterSpacing = 0.4.sp,
@@ -64,8 +64,8 @@ object ArflixTypography {
     )
 
     // Label (metadata pills) - reduced from 14sp
-    val label = TextStyle(
-        fontFamily = InterFontFamily,
+    val label: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Bold,
         fontSize = 12.sp,
         letterSpacing = 0.4.sp,
@@ -73,8 +73,8 @@ object ArflixTypography {
     )
 
     // Button text
-    val button = TextStyle(
-        fontFamily = InterFontFamily,
+    val button: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         letterSpacing = 0.5.sp,
@@ -82,8 +82,8 @@ object ArflixTypography {
     )
 
     // Clock display - reduced from 32sp
-    val clock = TextStyle(
-        fontFamily = InterFontFamily,
+    val clock: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         letterSpacing = 0.sp,
@@ -91,8 +91,8 @@ object ArflixTypography {
     )
 
     // Episode number badge - reduced from 11sp
-    val badge = TextStyle(
-        fontFamily = InterFontFamily,
+    val badge: TextStyle get() = TextStyle(
+        fontFamily = AppFontSettings.family,
         fontWeight = FontWeight.Bold,
         fontSize = 9.sp,
         letterSpacing = 0.5.sp,

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Image
@@ -245,6 +246,11 @@ internal fun TvGeneralSettingsRows(
                             stringResource(R.string.liquid_glass_desc), glassEnabled,
                             focusedIndex == localIndex, { com.arflix.tv.ui.glass.GlassSettings.setEnabled(it) }, Modifier.settingsFocusSlot(localIndex))
                     }
+                    APP_FONT_ROW -> SettingsRecomposeScope(placement) { SettingsRow(icon = Icons.Default.TextFields, title = stringResource(R.string.app_font),
+                        subtitle = stringResource(R.string.app_font_desc),
+                        value = stringResource(if (com.arflix.tv.ui.theme.AppFontSettings.isInter) R.string.app_font_inter else R.string.app_font_system),
+                        isFocused = focusedIndex == localIndex, onClick = { com.arflix.tv.ui.theme.AppFontSettings.toggle() },
+                        modifier = Modifier.settingsFocusSlot(localIndex)) }
                     P2P_TORRENTS_ROW -> SettingsRecomposeScope(placement) {
                         val p2pEnabled by com.arflix.tv.p2p.P2pSettings.enabled.collectAsState()
                         SettingsToggleRow(stringResource(R.string.p2p_torrents),

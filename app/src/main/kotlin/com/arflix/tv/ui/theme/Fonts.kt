@@ -6,6 +6,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.arflix.tv.R
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 /**
  * Bundled Inter font family.
@@ -37,3 +42,35 @@ val InterHeadingFontFamily = FontFamily(
         )
     }
 )
+
+/**
+ * ARVIO+ Settings > Appearance > App font: "System" (default) or "Inter". Saved per device.
+ * [family] is snapshot state, so every text style built from it recomposes when it changes.
+ */
+object AppFontSettings {
+    private const val PREFS = "arvio_font_device"
+    private const val KEY = "app_font"
+    @Volatile private var prefs: SharedPreferences? = null
+    var isInter by mutableStateOf(false)
+        private set
+
+    fun init(context: Context) {
+        if (prefs != null) return
+        synchronized(this) {
+            if (prefs != null) return
+            val p = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            isInter = p.getString(KEY, "system") == "inter"
+            prefs = p
+        }
+    }
+
+    fun setInter(on: Boolean) {
+        prefs?.edit()?.putString(KEY, if (on) "inter" else "system")?.apply()
+        isInter = on
+    }
+
+    fun toggle() = setInter(!isInter)
+
+    /** The app-wide font family: Inter or the system default. */
+    val family: FontFamily get() = if (isInter) InterFontFamily else FontFamily.Default
+}

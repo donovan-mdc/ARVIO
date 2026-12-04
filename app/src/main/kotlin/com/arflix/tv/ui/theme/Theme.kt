@@ -130,15 +130,50 @@ fun ArvioTvTheme(
         com.arflix.tv.ui.glass.ProvideLiquidGlass {
             // Liquid Glass: larger, softer corners everywhere the skin's radius tokens are used.
             val glassOn = com.arflix.tv.ui.glass.LocalLiquidGlass.current
-            val skinTokens = remember(glassOn) {
+            val appFontInter = AppFontSettings.isInter
+            val skinTokens = remember(glassOn, appFontInter) {
                 val d = com.arflix.tv.ui.skin.ArvioSkinTokens.defaults()
                 if (glassOn) d.copy(radius = com.arflix.tv.ui.skin.ArvioRadiusTokens(sm = 12.dp, md = 18.dp, lg = 26.dp)) else d
             }
             ProvideArvioSkin(tokens = skinTokens) {
-                MaterialTheme(
-                    colorScheme = colorScheme,
-                    content = content
-                )
+                if (!appFontInter) {
+                    MaterialTheme(
+                        colorScheme = colorScheme,
+                        content = content
+                    )
+                } else {
+                    // App font = Inter: theme typography + both text-style locals follow it.
+                    val family = AppFontSettings.family
+                    val t = androidx.tv.material3.Typography()
+                    val typography = remember(family) {
+                        androidx.tv.material3.Typography(
+                            displayLarge = t.displayLarge.copy(fontFamily = family),
+                            displayMedium = t.displayMedium.copy(fontFamily = family),
+                            displaySmall = t.displaySmall.copy(fontFamily = family),
+                            headlineLarge = t.headlineLarge.copy(fontFamily = family),
+                            headlineMedium = t.headlineMedium.copy(fontFamily = family),
+                            headlineSmall = t.headlineSmall.copy(fontFamily = family),
+                            titleLarge = t.titleLarge.copy(fontFamily = family),
+                            titleMedium = t.titleMedium.copy(fontFamily = family),
+                            titleSmall = t.titleSmall.copy(fontFamily = family),
+                            bodyLarge = t.bodyLarge.copy(fontFamily = family),
+                            bodyMedium = t.bodyMedium.copy(fontFamily = family),
+                            bodySmall = t.bodySmall.copy(fontFamily = family),
+                            labelLarge = t.labelLarge.copy(fontFamily = family),
+                            labelMedium = t.labelMedium.copy(fontFamily = family),
+                            labelSmall = t.labelSmall.copy(fontFamily = family),
+                        )
+                    }
+                    MaterialTheme(colorScheme = colorScheme, typography = typography) {
+                        CompositionLocalProvider(
+                            androidx.tv.material3.LocalTextStyle provides
+                                androidx.tv.material3.LocalTextStyle.current.copy(fontFamily = family),
+                            androidx.compose.material3.LocalTextStyle provides
+                                androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = family),
+                            content = content
+                        )
+                    }
+                }
             }
         }
     }

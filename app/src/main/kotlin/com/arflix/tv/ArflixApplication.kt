@@ -114,6 +114,7 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
         // ARVIO+: the per-device P2P switch must be readable before anything lists sources.
         com.arflix.tv.p2p.P2pSettings.init(this)
         com.arflix.tv.ui.glass.GlassSettings.init(this)
+        com.arflix.tv.ui.theme.AppFontSettings.init(this)
         com.arflix.tv.p2p.TorrServerEngine.init(this)
     }
 
@@ -311,7 +312,7 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
             .diskCache {
                 DiskCache.Builder()
                     .directory(cacheDir.resolve("image_cache"))
-                    .maxSizeBytes(if (isTvDevice) 128L * 1024L * 1024L else 96L * 1024L * 1024L)
+                    .maxSizeBytes(if (isTvDevice) 48L * 1024L * 1024L else 64L * 1024L * 1024L)
                     .build()
             }
             .crossfade(false)
@@ -331,6 +332,8 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
             // (the card surface background is the fallback visual).
             .error(android.R.color.transparent)
             .components {
+                // Adaptive TMDB sizing for every request (TV caps at w1280; phones may still use original).
+                add(com.arflix.tv.util.TmdbImageSizing.CoilInterceptor(if (isTvDevice) 1280 else Int.MAX_VALUE))
                 add(SvgDecoder.Factory())
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     add(ImageDecoderDecoder.Factory())

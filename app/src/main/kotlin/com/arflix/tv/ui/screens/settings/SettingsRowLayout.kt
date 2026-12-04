@@ -21,6 +21,9 @@ internal const val P2P_TORRENTS_ROW = 78
 /** ARVIO+ Settings > Appearance: Liquid Glass look (per device, on by default). */
 internal const val LIQUID_GLASS_ROW = 150
 
+/** ARVIO+ Settings > Appearance: app-wide font, System or Inter (per device, System by default). */
+internal const val APP_FONT_ROW = 151
+
 internal val tvGeneralSectionIds = setOf(
     SOURCES_SECTION,
     HOME_SECTION,
@@ -150,7 +153,7 @@ internal fun tvGeneralRowGroups(section: String): List<TvSettingsRowGroup> {
             group(R.string.storage_overview, 53, 54, STORAGE_ROW)
         )
         "appearance" -> listOf(
-            group(R.string.settings_group_look, LIQUID_GLASS_ROW, 24, TITLE_COLORS_ROW, 20, 21),
+            group(R.string.settings_group_look, LIQUID_GLASS_ROW, APP_FONT_ROW, 24, TITLE_COLORS_ROW, 20, 21),
             group(R.string.details, 23, 22, 41),
             group(
                 R.string.navigation_sections, 56, 57, 58.takeUnless { kids },
