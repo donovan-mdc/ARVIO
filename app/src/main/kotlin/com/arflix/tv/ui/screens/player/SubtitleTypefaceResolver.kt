@@ -14,6 +14,7 @@ internal fun resolveSubtitleTypeface(
     val option = SubtitleFontOption.fromPreference(preference)
     @FontRes val fontRes = when (option) {
         SubtitleFontOption.SYSTEM -> null
+        SubtitleFontOption.INTER -> R.font.inter_variablefont_opsz_wght
         SubtitleFontOption.NOTO_SANS -> R.font.noto_sans_variable
         SubtitleFontOption.ATKINSON_HYPERLEGIBLE -> R.font.atkinson_hyperlegible
         SubtitleFontOption.LEXEND -> R.font.lexend_variable

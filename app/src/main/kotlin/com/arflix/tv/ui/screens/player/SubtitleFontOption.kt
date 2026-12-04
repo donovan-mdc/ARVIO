@@ -3,6 +3,7 @@ package com.arflix.tv.ui.screens.player
 /** Fonts bundled specifically for subtitle rendering. */
 enum class SubtitleFontOption(val preferenceValue: String) {
     SYSTEM("System"),
+    INTER("Inter"),
     NOTO_SANS("Noto Sans"),
     ATKINSON_HYPERLEGIBLE("Atkinson Hyperlegible"),
     LEXEND("Lexend"),

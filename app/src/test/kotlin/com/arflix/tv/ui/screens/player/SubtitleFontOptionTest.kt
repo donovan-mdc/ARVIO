@@ -22,6 +22,7 @@ class SubtitleFontOptionTest {
         }
 
         assertThat(sequence).containsExactly(
+            "Inter",
             "Noto Sans",
             "Atkinson Hyperlegible",
             "Lexend",
