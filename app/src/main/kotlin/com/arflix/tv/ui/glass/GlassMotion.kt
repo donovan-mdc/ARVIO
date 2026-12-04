@@ -164,10 +164,11 @@ fun Modifier.glassItem(
             val rim = 1.dp.toPx()
             onDrawWithContent {
                 val f = level.value
-                if (smoke > 0f) {
+                // Smoke only behind the focused/selected item; resting rows stay clear.
+                if (smoke > 0f && f > 0f) {
                     drawOutlineFill(outline, Brush.verticalGradient(
-                        0f to Glass.Tint.copy(alpha = smoke + 0.10f * f),
-                        1f to Glass.Tint.copy(alpha = smoke * 0.7f),
+                        0f to Glass.Tint.copy(alpha = (smoke + 0.10f) * f),
+                        1f to Glass.Tint.copy(alpha = smoke * 0.7f * f),
                     ))
                     if (f > 0f) drawOutlineFill(outline, Brush.verticalGradient(
                         0f to Color.White.copy(alpha = 0.10f * f),
