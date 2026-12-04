@@ -64,12 +64,12 @@ object AppFontSettings {
         }
     }
 
-    fun setInter(on: Boolean) {
+    fun selectInter(on: Boolean) {
         prefs?.edit()?.putString(KEY, if (on) "inter" else "system")?.apply()
         isInter = on
     }
 
-    fun toggle() = setInter(!isInter)
+    fun toggle() = selectInter(!isInter)
 
     /** The app-wide font family: Inter or the system default. */
     val family: FontFamily get() = if (isInter) InterFontFamily else FontFamily.Default
