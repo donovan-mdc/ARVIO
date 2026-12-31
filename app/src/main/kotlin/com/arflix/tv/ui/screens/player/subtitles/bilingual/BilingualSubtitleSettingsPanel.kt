@@ -1,6 +1,7 @@
 package com.arflix.tv.ui.screens.player.subtitles.bilingual
 
 import com.arflix.tv.ui.glass.glassEdge
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -103,7 +104,7 @@ fun BilingualSubtitleSettingsPanel(
     LaunchedEffect(Unit) { runCatching { masterToggleFocusRequester.requestFocus() } }
 
     Column(
-        modifier = modifier.glassEdge(shape = RoundedCornerShape(10.dp))
+        modifier = modifier.glassEdge(shape = RoundedCornerShape(10.dp), popIn = true)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -374,6 +375,8 @@ private fun LanguageSection(title: String, style: BilingualLineStyle, onChange: 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            // ARVIO+ Liquid Glass: each language card is a glass card.
+            .glassEdge(shape = RoundedCornerShape(10.dp))
             .clip(RoundedCornerShape(10.dp))
             .background(CardBg)
             .padding(10.dp),
@@ -526,6 +529,10 @@ private fun Modifier.tvFocusOutline(shape: Shape = RoundedCornerShape(10.dp)): M
     var focused by remember { mutableStateOf(false) }
     val accent = resolveAccentColor(fallback = Pink)
     return this
+        // ARVIO+ Liquid Glass: every control here (toggles, sliders, chips, colour swatches, font,
+        // HEX code) gets the glass rim + sheen that brightens on focus. No scale: the rows sit
+        // inside a clipped scrolling panel. A no-op with glass off; snaps with motion off.
+        .glassItem(shape = shape, scale = 1f)
         .onFocusChanged { focused = it.isFocused }
         .then(if (focused) Modifier.border(3.dp, accent, shape) else Modifier)
 }

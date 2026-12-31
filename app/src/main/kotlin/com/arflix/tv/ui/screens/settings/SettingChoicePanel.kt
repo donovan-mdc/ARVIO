@@ -1,6 +1,10 @@
 package com.arflix.tv.ui.screens.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.RectangleShape
+import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassPanel
+import com.arflix.tv.ui.glass.glassPopIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -163,8 +167,10 @@ internal fun SettingChoicePanel(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // ARVIO+ Liquid Glass: glass bottom sheet (solid sheet with glass off).
+                        .glassPopIn()
+                        .glassPanel(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), BackgroundElevated, fillAlpha = 0.86f)
                         .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                        .background(BackgroundElevated)
                         .then(swallowTaps)
                         .navigationBarsPadding(),
                 ) {
@@ -192,7 +198,10 @@ internal fun SettingChoicePanel(
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight()
                     .width(if (example != null) 330.dp else 360.dp)
-                    .background(BackgroundElevated)
+                    // ARVIO+ Liquid Glass: the choice side panel (subtitle size, colour, style, font,
+                    // offset… and every other setting's choices) is a glass panel that pops in.
+                    .glassPopIn()
+                    .glassPanel(RectangleShape, BackgroundElevated, fillAlpha = 0.84f, elevation = 16.dp)
                     .then(swallowTaps)
                     .padding(horizontal = 20.dp)
                     .padding(top = if (example != null) 24.dp else 40.dp),
@@ -316,7 +325,9 @@ private fun ChoiceValue(row: ChoiceRow.Value, focused: Boolean, touch: Boolean, 
 internal fun Modifier.choiceSurface(focused: Boolean): Modifier {
     val shape = RoundedCornerShape(12.dp)
     val accent = resolveAccentColor(fallback = Pink)
-    return clip(shape)
+    // ARVIO+ Liquid Glass: focus lift + sheen on each choice (plain frame with glass off).
+    return glassItem(focused = focused, shape = shape, scale = 1.03f)
+        .clip(shape)
         .background(if (focused) Color.White.copy(alpha = 0.10f) else Color.Transparent)
         .then(if (focused) Modifier.border(2.dp, accent, shape) else Modifier)
 }

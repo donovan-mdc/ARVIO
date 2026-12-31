@@ -2,6 +2,8 @@ package com.arflix.tv.ui.screens.player.mobile
 
 import com.arflix.tv.ui.glass.glassEdge
 import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassPanel
+import com.arflix.tv.ui.glass.glassPopIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -1382,6 +1384,7 @@ private fun SubtitleSettingsContent(
                     Box(
                         modifier = Modifier
                             .size(28.dp)
+                            .glassItem(selected = isSelected, shape = CircleShape, scale = 1.06f, tv = false)
                             .clip(CircleShape)
                             .background(color)
                             .then(
@@ -1479,6 +1482,7 @@ private fun SubtitleSettingsContent(
                         val isSelected = valKey.equals(subtitleStyle, ignoreCase = true)
                         Box(
                             modifier = Modifier
+                                .glassItem(selected = isSelected, shape = RoundedCornerShape(8.dp), scale = 1.03f)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(if (isSelected) Color.White.copy(alpha = 0.22f) else Color.Transparent)
                                 .clickable(
@@ -2423,8 +2427,11 @@ private fun MobileBottomSheetBase(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 420.dp)
+                    // ARVIO+ Liquid Glass: every player sheet (subtitles, its settings, delay,
+                    // audio…) is a glass sheet that pops in (solid sheet with glass off).
+                    .glassPopIn()
+                    .glassPanel(MobilePlayerTokens.ShapeSheet, MobilePlayerTokens.PanelBg, fillAlpha = 0.86f)
                     .clip(MobilePlayerTokens.ShapeSheet)
-                    .background(MobilePlayerTokens.PanelBg)
                     .navigationBarsPadding()
                     .displayCutoutPadding()
                     .clickable(

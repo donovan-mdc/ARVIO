@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -83,15 +85,16 @@ internal fun AiModelDialog(
         Triple(com.arflix.tv.ui.screens.player.subtitles.SubtitleAiModel.CLAUDE_HAIKU, "Anthropic – Claude Haiku 5.5", stringResource(R.string.ai_claude_model_note))
     )
     BackHandler { onDismiss() }
-    com.arflix.tv.ui.theme.MotionDialog(onDismissRequest = onDismiss) {
+    com.arflix.tv.ui.glass.GlassDialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .then(
                     if (isMobile) Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                     else Modifier.width(480.dp)
                 )
-                .clip(RoundedCornerShape(16.dp))
-                .background(BackgroundElevated)
+                // ARVIO+ Liquid Glass: AI subtitle dialogs are glass panels (solid card with glass off).
+                .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp), BackgroundElevated, fillAlpha = 0.86f, elevation = 16.dp)
+                .clip(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp))
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
                 Text(
@@ -112,6 +115,7 @@ internal fun AiModelDialog(
                     Surface(
                         onClick = { onModelSelected(model) },
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            .glassItem(selected = isSelected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
                             .focusRequester(focusRequester)
                             .pointerInput(Unit) {
                                 detectTapGestures(onTap = { onModelSelected(model) })
@@ -167,15 +171,16 @@ internal fun AiApiKeyDialog(
         kotlinx.coroutines.delay(100)
         inputFocusRequester.requestFocus()
     }
-    com.arflix.tv.ui.theme.MotionDialog(onDismissRequest = onDismiss) {
+    com.arflix.tv.ui.glass.GlassDialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .then(
                     if (isMobile) Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                     else Modifier.width(520.dp)
                 )
-                .clip(RoundedCornerShape(16.dp))
-                .background(BackgroundElevated)
+                // ARVIO+ Liquid Glass: AI subtitle dialogs are glass panels (solid card with glass off).
+                .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp), BackgroundElevated, fillAlpha = 0.86f, elevation = 16.dp)
+                .clip(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp))
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
                 Text(text = stringResource(R.string.ai_api_key_title), style = ArflixTypography.sectionTitle, color = TextPrimary)

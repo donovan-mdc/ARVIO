@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arflix.tv.ui.glass.GlassDialog as Dialog
+import com.arflix.tv.ui.glass.glassItem
 import androidx.compose.ui.window.DialogProperties
 import com.arflix.tv.R
 import com.arflix.tv.ui.components.MobileSettingsRow
@@ -131,6 +132,7 @@ fun BilingualSettingsDialog(
                         contentDescription = bt("Close"),
                         tint = Color.White,
                         modifier = Modifier
+                            .glassItem(focused = closeFocused, shape = CircleShape, scale = 1.06f)
                             .onFocusChanged { closeFocused = it.isFocused }
                             .then(
                                 if (closeFocused) Modifier.border(2.dp, Color.White, CircleShape)

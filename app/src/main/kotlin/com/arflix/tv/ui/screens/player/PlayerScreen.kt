@@ -4,6 +4,8 @@ package com.arflix.tv.ui.screens.player
 
 import com.arflix.tv.ui.components.localizeLanguageLabel
 import com.arflix.tv.ui.glass.glassItem
+import com.arflix.tv.ui.glass.glassPopIn
+import com.arflix.tv.ui.glass.glassPanel
 import com.arflix.tv.ui.screens.player.mobile.ArvioMobilePlayer
 import com.arflix.tv.ui.screens.player.mobile.MobileIconButton
 import androidx.compose.ui.platform.testTag
@@ -4929,10 +4931,8 @@ private fun PlayerScreenContent(args: PlayerScreenArgs, viewModel: PlayerViewMod
         ) {
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier
-                    .background(
-                        color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.65f),
-                        shape = RoundedCornerShape(16.dp)
-                    )
+                    // ARVIO+ Liquid Glass: AI-translating pill as glass (plain pill with glass off).
+                    .glassPanel(RoundedCornerShape(16.dp), androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.65f), fillAlpha = 0.6f)
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -6921,11 +6921,16 @@ private fun SubtitleMenu(
                 modifier = Modifier
                     .width(480.dp)
                     .padding(end = 32.dp)
-                    .background(
+                    // ARVIO+ Liquid Glass: the subtitle/audio menu is a glass panel that pops in
+                    // (plain black card with border when glass is off).
+                    .glassPopIn()
+                    .glassPanel(
+                        RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp),
                         Color.Black.copy(alpha = 0.85f),
-                        RoundedCornerShape(16.dp)
+                        fallbackBorder = Color.White.copy(alpha = 0.1f),
+                        fillAlpha = 0.78f,
+                        elevation = 16.dp
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
                     .padding(16.dp)
                     .clickable(enabled = false) {}
             ) {
@@ -7227,9 +7232,14 @@ private fun SubtitleMenu(
                     .fillMaxWidth()
                     .fillMaxHeight(0.70f)
                     .align(Alignment.BottomCenter)
-                    .background(
+                    // ARVIO+ Liquid Glass: glass bottom sheet (plain sheet with glass off).
+                    .glassPanel(
+                        RoundedCornerShape(
+                            topStart = if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp,
+                            topEnd = if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp
+                        ),
                         BackgroundElevated,
-                        RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                        fillAlpha = 0.86f
                     )
                     .clickable(
                         indication = null,
@@ -8649,8 +8659,15 @@ private fun PlayerSubtitleSettingsPanel(
     Column(
         modifier = Modifier
             .width(280.dp)
-            .background(Color.Black.copy(alpha = 0.92f), RoundedCornerShape(16.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+            // ARVIO+ Liquid Glass: glass panel with pop-in (plain card with glass off).
+            .glassPopIn()
+            .glassPanel(
+                RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp),
+                Color.Black.copy(alpha = 0.92f),
+                fallbackBorder = Color.White.copy(alpha = 0.12f),
+                fillAlpha = 0.82f,
+                elevation = 16.dp
+            )
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -8721,7 +8738,7 @@ private fun PlayerSubtitleSettingRow(
     val valueColor = if (selected) accent else Color.White
 
     Column(
-        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
+        modifier = Modifier.glassItem(focused = selected, selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(rowBg, RoundedCornerShape(12.dp))
             .clickable(
@@ -8745,6 +8762,7 @@ private fun PlayerSubtitleSettingRow(
             Box(
                 modifier = Modifier
                     .size(40.dp)
+                    .glassItem(selected = selected, shape = RoundedCornerShape(16.dp), scale = 1f)
                     .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -8776,6 +8794,7 @@ private fun PlayerSubtitleSettingRow(
             Box(
                 modifier = Modifier
                     .size(40.dp)
+                    .glassItem(selected = selected, shape = RoundedCornerShape(16.dp), scale = 1f)
                     .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },

@@ -1,6 +1,8 @@
 package com.arflix.tv.ui.screens.player.tv
 
 import com.arflix.tv.ui.glass.glassItem
+import androidx.compose.ui.graphics.RectangleShape
+import com.arflix.tv.ui.glass.glassPopIn
 import com.arflix.tv.ui.glass.glassPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -74,6 +76,7 @@ fun TvSubtitleSettingsPanel(
         Column(
             modifier = Modifier
                 .width(280.dp)
+                .glassPopIn()
                 .glassPanel(RoundedCornerShape(if (com.arflix.tv.ui.glass.LocalLiquidGlass.current) 24.dp else 16.dp),
                     Color.Black.copy(alpha = 0.92f), Color.White.copy(alpha = 0.12f), fillAlpha = 0.78f, elevation = 12.dp)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -130,7 +133,7 @@ private fun TvSubtitleSettingRow(
     val valueColor = if (selected) accent else Color.White
 
     Column(
-        modifier = Modifier.glassItem(selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
+        modifier = Modifier.glassItem(focused = selected, selected = selected, shape = RoundedCornerShape(12.dp), scale = 1.03f)
             .fillMaxWidth()
             .background(rowBg, RoundedCornerShape(12.dp))
             .clickable(
@@ -154,6 +157,7 @@ private fun TvSubtitleSettingRow(
             Box(
                 modifier = Modifier
                     .size(40.dp)
+                    .glassItem(selected = selected, shape = RoundedCornerShape(16.dp), scale = 1f)
                     .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -176,6 +180,7 @@ private fun TvSubtitleSettingRow(
             Box(
                 modifier = Modifier
                     .size(40.dp)
+                    .glassItem(selected = selected, shape = RoundedCornerShape(16.dp), scale = 1f)
                     .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -247,7 +252,8 @@ fun TvSubtitleMenu(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(if (activeTab == 0) 560.dp else 360.dp)
-                    .background(Color(0xFF141414))
+                    // ARVIO+ Liquid Glass: full-height glass side panel (solid #141414 with glass off).
+                    .glassPanel(RectangleShape, Color(0xFF141414), fillAlpha = 0.80f)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
