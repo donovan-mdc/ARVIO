@@ -50,6 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -1500,6 +1503,7 @@ fun SettingsScreen(
             ) {
                 // Settings internal sidebar
                 val sectionPill = rememberGlassPillState()
+                val contentSectionIndex = sections.indexOf(contentSection).let { if (it < 0) sections.size else it }
                 val lastContentSection = remember { intArrayOf(contentSectionIndex) }
                 val contentForward = contentSectionIndex >= lastContentSection[0]
                 androidx.compose.runtime.SideEffect { lastContentSection[0] = contentSectionIndex }
