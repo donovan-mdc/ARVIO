@@ -4,6 +4,7 @@ import java.security.MessageDigest
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.zip.GZIPInputStream
+import java.util.zip.ZipInputStream
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
@@ -177,7 +178,7 @@ val downloadSeedpipe = tasks.register("downloadSeedpipe") {
                 }
                 upx.delete()
                 if (windows) {
-                    java.util.zip.ZipInputStream(upxArchive.inputStream().buffered()).use { zip ->
+                    ZipInputStream(upxArchive.inputStream().buffered()).use { zip ->
                         while (true) {
                             val entry = zip.nextEntry ?: break
                             if (entry.name.substringAfterLast('/') == "upx.exe") upx.outputStream().use { zip.copyTo(it) }
