@@ -115,7 +115,7 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
         com.arflix.tv.p2p.P2pSettings.init(this)
         com.arflix.tv.ui.glass.GlassSettings.init(this)
         com.arflix.tv.ui.theme.AppFontSettings.init(this)
-        com.arflix.tv.p2p.TorrServerEngine.init(this)
+        com.arflix.tv.p2p.SeedpipeEngine.init(this)
     }
 
     override fun onCreate() {
@@ -151,10 +151,10 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
         if (crashProcess) return
         com.arflix.tv.util.AppForeground.register(this)
 
-        // ARVIO+: run the built-in TorrServer only while "P2P torrents" is on.
+        // ARVIO+: run the built-in seedpipe engine only while "P2P torrents" is on.
         appScope.launch {
             com.arflix.tv.p2p.P2pSettings.enabled.collect { on ->
-                com.arflix.tv.p2p.TorrServerService.sync(this@ArflixApplication, on)
+                com.arflix.tv.p2p.SeedpipeService.sync(this@ArflixApplication, on)
             }
         }
 

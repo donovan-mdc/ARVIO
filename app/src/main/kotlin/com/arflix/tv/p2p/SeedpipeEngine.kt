@@ -2,44 +2,48 @@ package com.arflix.tv.p2p
 
 import android.content.Context
 import android.util.Log
-import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * ARVIO+ built-in TorrServer (MatriX engine, shipped as lib/<abi>/libtorrserver.so).
+ * ARVIO+ built-in torrent engine: seedpipe (Rust, Apache-2.0, github.com/lieranderl/seedpipe),
+ * the official static armeabi-v7a executable shipped as lib/<abi>/libseedpipe.so in sideload
+ * builds only (the Play build has no binary, so [isBundled] is false there and nothing runs).
  *
- * Runs as a child process bound to 127.0.0.1:[PORT] (8091, so it never clashes with the
- * TorrServe app on 8090), with its database in filesDir/torrserver and a small RAM cache.
- * It is restarted when it dies while wanted, and stopped when P2P is turned off or the task
- * is removed. Android kills it with the app's process group when the app is killed.
+ * Runs as a child process: `seedpipe serve --listen 127.0.0.1:[PORT]` (7374: off seedpipe's own
+ * default 7373, which the Seedpipe TV app uses, and off TorrServer's 8090/8091), with its state
+ * in filesDir/seedpipe and a small RAM cache (tv profile, 24 MiB, no burst, 30 peers). No token:
+ * it listens on loopback only, where seedpipe admits management without one. It is started only
+ * while "P2P torrents" is on, restarted when it dies while wanted, and stopped when P2P is turned
+ * off or the task is removed; Android kills it with the app's process group when the app is killed.
+ * Readiness is GET /healthz. Licenses: assets/licenses/seedpipe/ (sideload).
  */
-object TorrServerEngine {
-    const val PORT = 8091
+object SeedpipeEngine {
+    const val PORT = 7374
     const val BASE_URL = "http://127.0.0.1:$PORT"
-    private const val TAG = "ArvioTorrServer"
-    private const val LIB_NAME = "libtorrserver.so"
-    /** RAM read-ahead cache; the Chromecast with Google TV has 2 GB RAM and little storage. */
-    private const val CACHE_BYTES = 64L * 1024 * 1024
+    private const val TAG = "ArvioSeedpipe"
+    private const val LIB_NAME = "libseedpipe.so"
+    /** RAM payload cache; the TVs have 1-2 GB RAM and little storage. */
+    private const val CACHE = "24MiB"
+    private const val PEERS = "30"
     private const val MAX_RESTARTS_PER_MINUTE = 5
     private const val MAX_LOG_LINES = 400
 
-    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "torrserver-ctl").apply { isDaemon = true } }
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "seedpipe-ctl").apply { isDaemon = true } }
     private val lock = Any()
 
     @Volatile private var appContext: Context? = null
     @Volatile private var process: Process? = null
     @Volatile private var wanted = false
-    @Volatile private var configured = false
     private val restartTimes = java.util.ArrayDeque<Long>()
 
     fun init(context: Context) {
         if (appContext == null) appContext = context.applicationContext ?: context
     }
 
-    /** True when this APK carries the engine for the device's ABI. */
+    /** True when this APK carries the engine for the device's ABI (sideload, armeabi-v7a). */
     fun isBundled(): Boolean = appContext?.let { binary(it).isFile } ?: false
 
     private fun binary(context: Context): File = File(context.applicationInfo.nativeLibraryDir, LIB_NAME)
@@ -55,34 +59,33 @@ object TorrServerEngine {
         wanted = false
         worker.execute {
             val p = synchronized(lock) { process.also { process = null } }
-            configured = false
             if (p != null) {
                 Log.i(TAG, "stopping engine")
                 runCatching { p.destroy() }
             }
-            // An engine left over from an earlier process: ask it to exit.
-            if (echo(400)) runCatching { httpGet("$BASE_URL/shutdown", 1000) }
+            // An engine left over from an earlier process: ask it to exit (loopback management).
+            if (healthy(400)) runCatching { httpPost("$BASE_URL/api/v1/shutdown", 1000) }
         }
     }
 
     /**
-     * Blocking: make sure the engine is wanted and running, then wait until it answers /echo.
+     * Blocking: make sure the engine is wanted and running, then wait until /healthz answers.
      * Call off the main thread. Returns false when it isn't bundled or didn't come up in time.
      */
     fun awaitReady(timeoutMs: Long): Boolean {
         if (appContext == null || !isBundled()) return false
-        if (echo(800)) return true
+        if (healthy(800)) return true
         start()
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             Thread.sleep(300)
-            if (echo(800)) return true
+            if (healthy(800)) return true
         }
         Log.w(TAG, "engine not ready after ${timeoutMs} ms")
         return false
     }
 
-    fun isRunning(): Boolean = echo(800)
+    fun isRunning(): Boolean = healthy(800)
 
     private fun ensureRunning() {
         if (!wanted) return
@@ -92,24 +95,32 @@ object TorrServerEngine {
             if (running != null && isAlive(running)) return
         }
         // An engine from an earlier app process may still hold the port: adopt it.
-        if (echo(600)) {
-            configureCache()
-            return
-        }
+        if (healthy(600)) return
         val bin = binary(ctx)
         if (!bin.isFile) {
             Log.w(TAG, "engine not bundled for this ABI: ${bin.absolutePath}")
             return
         }
-        val dir = File(ctx.filesDir, "torrserver").apply { mkdirs() }
+        val home = File(ctx.filesDir, "seedpipe").apply { mkdirs() }
+        val state = File(home, "state").apply { mkdirs() }
         val pb = ProcessBuilder(
-            bin.absolutePath,
-            "-p", PORT.toString(),
-            "-i", "127.0.0.1",
-            "-d", dir.absolutePath
-        ).directory(dir).redirectErrorStream(true)
-        pb.environment()["HOME"] = dir.absolutePath
-        pb.environment()["TMPDIR"] = ctx.cacheDir.absolutePath
+            bin.absolutePath, "serve",
+            "--listen", "127.0.0.1:$PORT",
+            "--state-dir", state.absolutePath,
+            "--profile", "tv",
+            "--cache", CACHE,
+            "--cache-burst", "off",
+            "--peer-target", PEERS,
+        ).directory(home).redirectErrorStream(true)
+        val env = pb.environment()
+        // Keep every per-user path (config, state, logs) inside app storage.
+        env["HOME"] = home.absolutePath
+        env["XDG_CONFIG_HOME"] = File(home, "config").absolutePath
+        env["XDG_STATE_HOME"] = state.absolutePath
+        env["XDG_DATA_HOME"] = File(home, "data").absolutePath
+        env["XDG_CACHE_HOME"] = ctx.cacheDir.absolutePath
+        env["TMPDIR"] = ctx.cacheDir.absolutePath
+        env.remove("SEEDPIPE_TOKEN")
         val p = try {
             pb.start()
         } catch (t: Throwable) {
@@ -125,27 +136,17 @@ object TorrServerEngine {
                     if (lines++ < MAX_LOG_LINES) Log.i(TAG, line.take(300))
                 }
             }
-        }, "torrserver-out").apply { isDaemon = true }.start()
+        }, "seedpipe-out").apply { isDaemon = true }.start()
         Thread({
             val code = runCatching { p.waitFor() }.getOrDefault(-1)
             onExit(p, code)
-        }, "torrserver-watch").apply { isDaemon = true }.start()
-        // Settle the cache once it answers.
-        val deadline = System.currentTimeMillis() + 15_000
-        while (System.currentTimeMillis() < deadline && isAlive(p)) {
-            if (echo(800)) {
-                configureCache()
-                break
-            }
-            Thread.sleep(250)
-        }
+        }, "seedpipe-watch").apply { isDaemon = true }.start()
     }
 
     private fun onExit(p: Process, code: Int) {
         val restart = synchronized(lock) {
             if (process !== p) return
             process = null
-            configured = false
             if (!wanted) return
             val now = System.currentTimeMillis()
             while (restartTimes.isNotEmpty() && now - restartTimes.peekFirst()!! > 60_000) restartTimes.pollFirst()
@@ -167,24 +168,6 @@ object TorrServerEngine {
         }
     }
 
-    /** Keep TorrServer's cache in RAM and modest (TorrServer `set` replaces all settings: get, edit, set). */
-    private fun configureCache() {
-        if (configured) return
-        runCatching {
-            val current = JSONObject(httpPost("$BASE_URL/settings", """{"action":"get"}""", 3000) ?: return)
-            val cache = current.optLong("CacheSize", 0L)
-            val useDisk = current.optBoolean("UseDisk", false)
-            if (cache != CACHE_BYTES || useDisk) {
-                current.put("CacheSize", CACHE_BYTES)
-                current.put("UseDisk", false)
-                val body = JSONObject().put("action", "set").put("sets", current).toString()
-                httpPost("$BASE_URL/settings", body, 3000)
-                Log.i(TAG, "cache set to ${CACHE_BYTES / (1024 * 1024)} MB in RAM")
-            }
-            configured = true
-        }.onFailure { Log.w(TAG, "settings: ${it.message}") }
-    }
-
     private fun isAlive(p: Process): Boolean = try {
         p.exitValue()
         false
@@ -192,8 +175,8 @@ object TorrServerEngine {
         true
     }
 
-    private fun echo(timeoutMs: Int): Boolean = runCatching {
-        httpGet("$BASE_URL/echo", timeoutMs) != null
+    private fun healthy(timeoutMs: Int): Boolean = runCatching {
+        httpGet("$BASE_URL/healthz", timeoutMs)?.trim() == "ok"
     }.getOrDefault(false)
 
     private fun httpGet(url: String, timeoutMs: Int): String? {
@@ -207,16 +190,16 @@ object TorrServerEngine {
         }
     }
 
-    private fun httpPost(url: String, json: String, timeoutMs: Int): String? {
+    private fun httpPost(url: String, timeoutMs: Int): Int {
         val conn = URL(url).openConnection() as HttpURLConnection
         return try {
             conn.connectTimeout = timeoutMs
             conn.readTimeout = timeoutMs
             conn.requestMethod = "POST"
             conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.outputStream.use { it.write(json.toByteArray()) }
-            if (conn.responseCode in 200..299) conn.inputStream.bufferedReader().use { it.readText() } else null
+            conn.setFixedLengthStreamingMode(0)
+            conn.outputStream.close()
+            conn.responseCode
         } finally {
             conn.disconnect()
         }

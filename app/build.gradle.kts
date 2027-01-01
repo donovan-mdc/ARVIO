@@ -54,23 +54,22 @@ val downloadSherpaOnnx = tasks.register("downloadSherpaOnnx") {
     }
 }
 
-// ARVIO+: the TorrServer MatriX engine ships inside the APK as an executable "native library"
-// (lib/<abi>/libtorrserver.so), so P2P streams play without the separate TorrServe app.
-// The official Android builds (~64 MB each) are downloaded once into the Gradle user home,
-// checked against the release's sha256, and never committed.
-val torrServerVersion = "MatriX.152"
-val torrServerBinaries = mapOf(
-    "armeabi-v7a" to ("TorrServer-android-arm7" to "b0268b7394aa070b9272d94314dddc39d986f20dffb7ce582514a301fe15f486"),
-    "arm64-v8a" to ("TorrServer-android-arm64" to "168045641261c30cef6ce035ad0d14cda74b143f242f844a0733b04680401522"),
-)
-val torrServerAbis = buildList {
-    add("armeabi-v7a")
-    if (project.findProperty("includeArm64")?.toString() == "true") add("arm64-v8a")
-}
-val torrServerJniDir = File(gradle.gradleUserHomeDir, "arvio-cache/torrserver/$torrServerVersion/jni")
-val downloadTorrServer = tasks.register("downloadTorrServer") {
-    inputs.property("version", torrServerVersion)
-    inputs.property("abis", torrServerAbis.joinToString(","))
+// ARVIO+: the built-in torrent engine is seedpipe (Rust, Apache-2.0, github.com/lieranderl/seedpipe),
+// the official static armeabi-v7a executable of the pinned release, shipped as an executable
+// "native library" (lib/armeabi-v7a/libseedpipe.so) in the sideload flavor only; the Play flavor
+// ships no torrent engine. The release tarball is downloaded once into the Gradle user home,
+// checked against the release's SHA256SUMS value, and never committed. Its LICENSE, NOTICE and
+// THIRD-PARTY-LICENSES go into the sideload assets under licenses/seedpipe/.
+val seedpipeVersion = "1.10.1"
+val seedpipeAsset = "seedpipe-$seedpipeVersion-android-armeabi-v7a.tar.gz"
+val seedpipeSha256 = "9e967ad5f2e0afc98ae7c1af2c6366a1f467bb08e44f7272e3f24832df4f4e7b"
+val seedpipeDir = File(gradle.gradleUserHomeDir, "arvio-cache/seedpipe/$seedpipeVersion")
+val seedpipeJniDir = File(seedpipeDir, "jni")
+val seedpipeAssetsDir = File(seedpipeDir, "assets")
+val downloadSeedpipe = tasks.register("downloadSeedpipe") {
+    inputs.property("version", seedpipeVersion)
+    inputs.property("sha256", seedpipeSha256)
+    outputs.dir(seedpipeDir)
     fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->
@@ -84,28 +83,60 @@ val downloadTorrServer = tasks.register("downloadTorrServer") {
         return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
     }
     doLast {
-        for (abi in torrServerAbis) {
-            val (asset, expected) = torrServerBinaries.getValue(abi)
-            val lib = File(torrServerJniDir, "$abi/libtorrserver.so")
-            if (lib.isFile && sha256(lib) == expected) continue
-            val url = "https://github.com/YouROK/TorrServer/releases/download/$torrServerVersion/$asset"
+        val exe = File(seedpipeJniDir, "armeabi-v7a/libseedpipe.so")
+        val licenses = File(seedpipeAssetsDir, "licenses/seedpipe")
+        val tarball = File(seedpipeDir, seedpipeAsset)
+        val wanted = listOf("LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt")
+        if (exe.isFile && wanted.all { File(licenses, it).isFile } && tarball.isFile && sha256(tarball) == seedpipeSha256) return@doLast
+        seedpipeDir.mkdirs()
+        if (!tarball.isFile || sha256(tarball) != seedpipeSha256) {
+            val url = "https://github.com/lieranderl/seedpipe/releases/download/v$seedpipeVersion/$seedpipeAsset"
             logger.lifecycle("Downloading $url")
-            lib.parentFile.mkdirs()
-            val partial = File(lib.path + ".part")
+            val partial = File(tarball.path + ".part")
             try {
                 URI(url).toURL().openConnection().apply {
                     connectTimeout = 30_000
                     readTimeout = 120_000
                 }.getInputStream().use { input -> partial.outputStream().use { output -> input.copyTo(output) } }
-                check(sha256(partial) == expected) { "Checksum mismatch for $url" }
-                Files.move(partial.toPath(), lib.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                check(sha256(partial) == seedpipeSha256) { "Checksum mismatch for $url" }
+                Files.move(partial.toPath(), tarball.toPath(), StandardCopyOption.REPLACE_EXISTING)
             } finally {
                 partial.delete()
             }
         }
+        // Minimal ustar reader: the release tarball holds one directory with the executable,
+        // LICENSE, NOTICE, THIRD-PARTY-LICENSES.txt and README.md.
+        exe.parentFile.mkdirs()
+        licenses.mkdirs()
+        var found = 0
+        java.util.zip.GZIPInputStream(tarball.inputStream().buffered()).use { tar ->
+            val header = ByteArray(512)
+            while (true) {
+                if (tar.readNBytes(header, 0, 512) < 512 || header.all { it == 0.toByte() }) break
+                val name = String(header, 0, 100, Charsets.US_ASCII).trimEnd('\u0000').substringAfterLast('/')
+                val size = String(header, 124, 12, Charsets.US_ASCII).trim('\u0000', ' ').ifEmpty { "0" }.toLong(8)
+                val type = header[156].toInt().toChar()
+                val target = when {
+                    type != '0' && type != '\u0000' -> null
+                    name == "seedpipe" -> exe
+                    name in wanted -> File(licenses, name)
+                    else -> null
+                }
+                val data = tar.readNBytes(size.toInt())
+                check(data.size.toLong() == size) { "Truncated $seedpipeAsset" }
+                if (target != null) {
+                    target.writeBytes(data)
+                    found++
+                }
+                val pad = ((512 - size % 512) % 512).toInt()
+                tar.readNBytes(pad)
+            }
+        }
+        check(found == 1 + wanted.size) { "Unexpected contents in $seedpipeAsset" }
+        exe.setExecutable(true)
     }
 }
-tasks.named("preBuild") { dependsOn(downloadTorrServer) }
+tasks.named("preBuild") { dependsOn(downloadSeedpipe) }
 
 val discordSdkAar = layout.projectDirectory.file("libs/discord_partner_sdk.aar").asFile
 val hasDiscordSdk = discordSdkAar.isFile
@@ -371,8 +402,11 @@ android {
             res.srcDir("src/main/res-player")
             // The default collections (ArvioCollections), one file for the app and the web app.
             resources.srcDir(rootProject.file("web/lib/shared"))
-            // ARVIO+: built-in TorrServer engine (see downloadTorrServer).
-            jniLibs.srcDir(torrServerJniDir)
+        }
+        // ARVIO+: the built-in seedpipe engine and its licenses, sideload only (see downloadSeedpipe).
+        getByName("sideload") {
+            jniLibs.srcDir(seedpipeJniDir)
+            assets.srcDir(seedpipeAssetsDir)
         }
     }
 
@@ -393,11 +427,11 @@ android {
             )
         }
         jniLibs {
-            // ARVIO+: libtorrserver.so is an executable, so native libs must be extracted to disk
+            // ARVIO+: libseedpipe.so is an executable, so native libs must be extracted to disk
             // (Android only lets an app exec files from its native library dir).
             useLegacyPackaging = true
-            // Already stripped by the TorrServer release; leave the Go binary untouched.
-            keepDebugSymbols += "**/libtorrserver.so"
+            // Already stripped by the seedpipe release; leave the executable untouched.
+            keepDebugSymbols += "**/libseedpipe.so"
             // sherpa-onnx's JNI library only needs libonnxruntime; its C/C++ API libraries are unused.
             excludes += setOf("lib/*/libsherpa-onnx-c-api.so", "lib/*/libsherpa-onnx-cxx-api.so")
         }

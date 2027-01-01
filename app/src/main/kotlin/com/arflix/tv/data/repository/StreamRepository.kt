@@ -5296,8 +5296,8 @@ class StreamRepository @Inject constructor(
         } else {
             val h = infoHash?.trim()?.takeIf { it.matches(Regex("(?i)[a-f0-9]{40}")) } ?: return@withContext null
             // The built-in engine when it runs, else the configured TorrServer (or 127.0.0.1:8090).
-            if (com.arflix.tv.p2p.TorrServerEngine.isRunning()) {
-                com.arflix.tv.p2p.TorrServerEngine.BASE_URL to h
+            if (com.arflix.tv.p2p.SeedpipeEngine.isRunning()) {
+                com.arflix.tv.p2p.SeedpipeEngine.BASE_URL to h
             } else {
                 val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
                 configured.ifBlank { "http://127.0.0.1:8090" } to h
@@ -5326,7 +5326,7 @@ class StreamRepository @Inject constructor(
     /** True when a TorrServer answers: the built-in engine, the configured URL or 127.0.0.1:8090. */
     suspend fun isTorrServerReachable(): Boolean = withContext(Dispatchers.IO) {
         if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return@withContext false
-        if (com.arflix.tv.p2p.TorrServerEngine.isRunning()) return@withContext true
+        if (com.arflix.tv.p2p.SeedpipeEngine.isRunning()) return@withContext true
         val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
         val bases = buildList {
             if (configured.isNotBlank()) add(configured)
@@ -5349,11 +5349,11 @@ class StreamRepository @Inject constructor(
         // The built-in engine first (started on demand, usually up in 1-3 s), then any
         // configured TorrServer, then a TorrServe app on the device.
         val builtInReady = withContext(Dispatchers.IO) {
-            com.arflix.tv.p2p.TorrServerEngine.awaitReady(15_000)
+            com.arflix.tv.p2p.SeedpipeEngine.awaitReady(15_000)
         }
         val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
         val candidates = buildList {
-            if (builtInReady) add(com.arflix.tv.p2p.TorrServerEngine.BASE_URL)
+            if (builtInReady) add(com.arflix.tv.p2p.SeedpipeEngine.BASE_URL)
             if (configured.isNotBlank()) add(configured)
             // Common defaults on Android TV boxes / Fire TV.
             add("http://127.0.0.1:8090")

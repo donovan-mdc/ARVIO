@@ -94,9 +94,9 @@
             android:name="com.discord.socialsdk.ForegroundService"
             tools:node="remove" />
 
-        <!-- ARVIO+: runs the built-in TorrServer engine (127.0.0.1:8091) while P2P torrents is on. -->
+        <!-- ARVIO+: runs the built-in seedpipe engine (127.0.0.1:7374, sideload builds) while P2P torrents is on. -->
         <service
-            android:name=".p2p.TorrServerService"
+            android:name=".p2p.SeedpipeService"
             android:exported="false" />
 
         <profileable
