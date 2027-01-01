@@ -3,6 +3,7 @@ import java.net.URI
 import java.security.MessageDigest
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.zip.GZIPInputStream
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
@@ -109,7 +110,7 @@ val downloadSeedpipe = tasks.register("downloadSeedpipe") {
         exe.parentFile.mkdirs()
         licenses.mkdirs()
         var found = 0
-        java.util.zip.GZIPInputStream(tarball.inputStream().buffered()).use { tar ->
+        GZIPInputStream(tarball.inputStream().buffered()).use { tar ->
             val header = ByteArray(512)
             while (true) {
                 if (tar.readNBytes(header, 0, 512) < 512 || header.all { it == 0.toByte() }) break
