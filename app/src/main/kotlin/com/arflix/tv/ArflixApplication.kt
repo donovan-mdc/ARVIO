@@ -115,7 +115,7 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
         com.arflix.tv.p2p.P2pSettings.init(this)
         com.arflix.tv.ui.glass.GlassSettings.init(this)
         com.arflix.tv.ui.theme.AppFontSettings.init(this)
-        com.arflix.tv.p2p.TorrServerEngine.init(this)
+        com.arflix.tv.p2p.BuiltInTorrentEngine.init(this)
     }
 
     override fun onCreate() {
@@ -151,10 +151,11 @@ class ArflixApplication : Application(), Configuration.Provider, ImageLoaderFact
         if (crashProcess) return
         com.arflix.tv.util.AppForeground.register(this)
 
-        // ARVIO+: run the built-in TorrServer only while "P2P torrents" is on.
+        // ARVIO+: the built-in torrent engine (sideload builds, libtorrent4j) only starts on demand
+        // while "P2P torrents" is on, and stops and frees its cache when the switch goes off.
         appScope.launch {
             com.arflix.tv.p2p.P2pSettings.enabled.collect { on ->
-                com.arflix.tv.p2p.TorrServerService.sync(this@ArflixApplication, on)
+                com.arflix.tv.p2p.BuiltInTorrentEngine.sync(on)
             }
         }
 

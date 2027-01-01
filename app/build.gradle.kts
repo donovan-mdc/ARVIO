@@ -54,59 +54,6 @@ val downloadSherpaOnnx = tasks.register("downloadSherpaOnnx") {
     }
 }
 
-// ARVIO+: the TorrServer MatriX engine ships inside the APK as an executable "native library"
-// (lib/<abi>/libtorrserver.so), so P2P streams play without the separate TorrServe app.
-// The official Android builds (~64 MB each) are downloaded once into the Gradle user home,
-// checked against the release's sha256, and never committed.
-val torrServerVersion = "MatriX.152"
-val torrServerBinaries = mapOf(
-    "armeabi-v7a" to ("TorrServer-android-arm7" to "b0268b7394aa070b9272d94314dddc39d986f20dffb7ce582514a301fe15f486"),
-    "arm64-v8a" to ("TorrServer-android-arm64" to "168045641261c30cef6ce035ad0d14cda74b143f242f844a0733b04680401522"),
-)
-val torrServerAbis = buildList {
-    add("armeabi-v7a")
-    if (project.findProperty("includeArm64")?.toString() == "true") add("arm64-v8a")
-}
-val torrServerJniDir = File(gradle.gradleUserHomeDir, "arvio-cache/torrserver/$torrServerVersion/jni")
-val downloadTorrServer = tasks.register("downloadTorrServer") {
-    inputs.property("version", torrServerVersion)
-    inputs.property("abis", torrServerAbis.joinToString(","))
-    fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(1 shl 16)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
-    }
-    doLast {
-        for (abi in torrServerAbis) {
-            val (asset, expected) = torrServerBinaries.getValue(abi)
-            val lib = File(torrServerJniDir, "$abi/libtorrserver.so")
-            if (lib.isFile && sha256(lib) == expected) continue
-            val url = "https://github.com/YouROK/TorrServer/releases/download/$torrServerVersion/$asset"
-            logger.lifecycle("Downloading $url")
-            lib.parentFile.mkdirs()
-            val partial = File(lib.path + ".part")
-            try {
-                URI(url).toURL().openConnection().apply {
-                    connectTimeout = 30_000
-                    readTimeout = 120_000
-                }.getInputStream().use { input -> partial.outputStream().use { output -> input.copyTo(output) } }
-                check(sha256(partial) == expected) { "Checksum mismatch for $url" }
-                Files.move(partial.toPath(), lib.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            } finally {
-                partial.delete()
-            }
-        }
-    }
-}
-tasks.named("preBuild") { dependsOn(downloadTorrServer) }
-
 val discordSdkAar = layout.projectDirectory.file("libs/discord_partner_sdk.aar").asFile
 val hasDiscordSdk = discordSdkAar.isFile
 val includeX86Abis = providers.gradleProperty("includeX86Abis")
@@ -371,8 +318,6 @@ android {
             res.srcDir("src/main/res-player")
             // The default collections (ArvioCollections), one file for the app and the web app.
             resources.srcDir(rootProject.file("web/lib/shared"))
-            // ARVIO+: built-in TorrServer engine (see downloadTorrServer).
-            jniLibs.srcDir(torrServerJniDir)
         }
     }
 
@@ -393,11 +338,10 @@ android {
             )
         }
         jniLibs {
-            // ARVIO+: libtorrserver.so is an executable, so native libs must be extracted to disk
-            // (Android only lets an app exec files from its native library dir).
+            // ARVIO+ TV build: native libs stay compressed in the APK (smaller download for the
+            // armeabi-v7a TVs; 32-bit ARM has no 16 KB page-size requirement). The built-in torrent
+            // engine is now libtorrent4j (a JNI library, sideload flavor only), not an executable.
             useLegacyPackaging = true
-            // Already stripped by the TorrServer release; leave the Go binary untouched.
-            keepDebugSymbols += "**/libtorrserver.so"
             // sherpa-onnx's JNI library only needs libonnxruntime; its C/C++ API libraries are unused.
             excludes += setOf("lib/*/libsherpa-onnx-c-api.so", "lib/*/libsherpa-onnx-cxx-api.so")
         }
@@ -642,6 +586,14 @@ ksp {
     add("sideloadImplementation", "org.mozilla:rhino:1.8.1")
     add("sideloadImplementation", "com.google.re2j:re2j:1.8")
     add("sideloadImplementation", "org.webjars.npm:crypto-js:4.2.0")
+    // ARVIO+: built-in torrent engine, sideload flavor only (the Play build ships no torrent
+    // client). libtorrent4j is MIT and wraps libtorrent (BSD). armeabi-v7a only (the TVs run a
+    // 32-bit userland); -PincludeArm64=true adds the arm64 library alongside the arm64 ABI.
+    add("sideloadImplementation", "org.libtorrent4j:libtorrent4j:2.1.0-39")
+    add("sideloadImplementation", "org.libtorrent4j:libtorrent4j-android-arm:2.1.0-39")
+    if (project.findProperty("includeArm64")?.toString() == "true") {
+        add("sideloadImplementation", "org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39")
+    }
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

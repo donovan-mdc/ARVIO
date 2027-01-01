@@ -94,11 +94,6 @@
             android:name="com.discord.socialsdk.ForegroundService"
             tools:node="remove" />
 
-        <!-- ARVIO+: runs the built-in TorrServer engine (127.0.0.1:8091) while P2P torrents is on. -->
-        <service
-            android:name=".p2p.TorrServerService"
-            android:exported="false" />
-
         <profileable
             android:shell="true"
             tools:targetApi="q" />
