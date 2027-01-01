@@ -585,6 +585,14 @@ class StreamRepository @Inject constructor(
             ensureAddonHealthLoaded()
             loadQualityFiltersCache()
         }
+        // Torrent routing reads this synchronously: an external TorrServer for the active profile.
+        repositoryScope.launch {
+            runCatching {
+                observeTorrServerBaseUrl().collect { raw ->
+                    com.arflix.tv.p2p.P2pSettings.externalTorrServerConfigured = normalizeTorrServerBaseUrl(raw).isNotBlank()
+                }
+            }
+        }
     }
 
     /**
@@ -2753,8 +2761,8 @@ class StreamRepository @Inject constructor(
         YouTubeCollection.videoIdFromMetaId(imdbId)?.let { videoId ->
             return@withContext StreamResult(listOf(YouTubeCollection.stream(videoId)), emptyList())
         }
-        // Only with P2P on: some addons use a bare 40-hex (SHA-1) id that is not a torrent.
-        if (com.arflix.tv.p2p.P2pSettings.isEnabled && TorrentIds.isPureTorrentId(imdbId)) {
+        // Only with a torrent engine: some addons use a bare 40-hex (SHA-1) id that is not a torrent.
+        if (com.arflix.tv.p2p.P2pSettings.torrentsAllowed && TorrentIds.isPureTorrentId(imdbId)) {
             return@withContext StreamResult(listOfNotNull(TorrentIds.stream(imdbId, title)), emptyList())
         }
         ensureAddonHealthLoaded()
@@ -2867,8 +2875,8 @@ class StreamRepository @Inject constructor(
             awaitClose { }
             return@callbackFlow
         }
-        // Only with P2P on: some addons use a bare 40-hex (SHA-1) id that is not a torrent.
-        if (com.arflix.tv.p2p.P2pSettings.isEnabled && TorrentIds.isPureTorrentId(imdbId)) {
+        // Only with a torrent engine: some addons use a bare 40-hex (SHA-1) id that is not a torrent.
+        if (com.arflix.tv.p2p.P2pSettings.torrentsAllowed && TorrentIds.isPureTorrentId(imdbId)) {
             trySend(ProgressiveStreamResult(listOfNotNull(TorrentIds.stream(imdbId, title)), emptyList(), 1, 1, true))
             close()
             awaitClose { }
@@ -4370,18 +4378,45 @@ class StreamRepository @Inject constructor(
 
     // Timeout for resolving a single stream URL (redirect chains, debrid resolvers).
     private val STREAM_RESOLUTION_TIMEOUT_MS = 8_000L
-    // TorrServer answers only once it has the torrent's metadata from peers (5-20 s,
-    // longer on a cold DHT), so P2P sources get a much longer budget than HTTP ones.
-    private val TORRENT_RESOLUTION_TIMEOUT_MS = 75_000L
+    // A torrent engine answers only once it has the torrent's metadata from peers (5-20 s,
+    // longer on a cold DHT), and seedpipe then warms the file's start before the player opens
+    // it, so P2P sources get a much longer budget than HTTP ones (metadata + prebuffer).
+    private val TORRENT_RESOLUTION_TIMEOUT_MS = 95_000L
+    // Of that budget: the built-in engine's start-up, the play call itself, and the prebuffer.
+    private val SEEDPIPE_START_TIMEOUT_MS = 15_000L
+    private val SEEDPIPE_PLAY_BUDGET_MS = 78_000L
+    private val SEEDPIPE_PREBUFFER_MAX_MS = 20_000L
+
+    private fun isTorrentFileUrl(url: String): Boolean =
+        (url.startsWith("http://", true) || url.startsWith("https://", true)) &&
+            url.substringBefore('?').endsWith(".torrent", ignoreCase = true)
 
     private fun isTorrentStream(stream: StreamSource): Boolean {
         val url = stream.url?.trim().orEmpty()
         if (url.startsWith("magnet:", ignoreCase = true)) return true
         if (url.isBlank() && !stream.infoHash.isNullOrBlank()) return true
-        val bare = url.removePrefix("urn:btih:").removePrefix("btih:")
-        if (bare.matches(Regex("^([0-9a-fA-F]{40}|[A-Za-z2-7]{32})$"))) return true
-        return (url.startsWith("http://", true) || url.startsWith("https://", true)) &&
-            url.substringBefore('?').endsWith(".torrent", ignoreCase = true)
+        if (isTorrentFileUrl(url)) return true
+        // Bare btih (40 hex / 32 base32), urn:btih:<hash> and prefix:hash ids (never an http URL).
+        if (url.startsWith("http://", true) || url.startsWith("https://", true)) return false
+        return TorrentIds.magnetFor(url) != null
+    }
+
+    /**
+     * The link a torrent engine gets for a torrent stream: a magnet or .torrent URL as it is;
+     * a bare/prefixed btih or an infoHash-only stream as a magnet with the stream's trackers and
+     * name. Null when the stream isn't a torrent.
+     */
+    private fun torrentLinkFor(stream: StreamSource): String? {
+        val url = stream.url?.trim().orEmpty()
+        if (url.startsWith("magnet:", ignoreCase = true)) return url
+        if (isTorrentFileUrl(url)) return url
+        val isHttp = url.startsWith("http://", true) || url.startsWith("https://", true)
+        val hashFromUrl = if (isHttp) null else TorrentIds.magnetFor(url)?.let { m ->
+            Regex("(?i)xt=urn:btih:([0-9a-z]{32,40})").find(m)?.groupValues?.get(1)
+        }
+        if (hashFromUrl != null) return buildMagnetForStream(stream, hashFromUrl)
+        if (url.isBlank() && !stream.infoHash.isNullOrBlank()) return buildMagnetForStream(stream)
+        return null
     }
     private val STREAM_PREWARM_TTL_MS = 90_000L
     private val STREAM_PREWARM_EPHEMERAL_TTL_MS = 25_000L
@@ -4948,22 +4983,12 @@ class StreamRepository @Inject constructor(
     private suspend fun resolveStreamInternal(stream: StreamSource): StreamSource? {
         val url = stream.url?.trim().orEmpty()
 
-        // P2P: Stremio torrent addons return an infoHash (and no url) or a magnet link.
-        // Hand them to TorrServer (Settings > Addons, or 127.0.0.1:8090 on the device).
-        val isMagnet = url.startsWith("magnet:", ignoreCase = true)
-        // A bare btih hash (40 hex or 32 base32 chars) given as the "url".
-        val bareHash = url.removePrefix("urn:btih:").removePrefix("btih:")
-            .takeIf { it.matches(Regex("^([0-9a-fA-F]{40}|[A-Za-z2-7]{32})$")) }
-        // A direct .torrent file link: TorrServer fetches and plays it.
-        val isTorrentFile = (url.startsWith("http://", true) || url.startsWith("https://", true)) &&
-            url.substringBefore('?').endsWith(".torrent", ignoreCase = true)
-        if (isMagnet || isTorrentFile || bareHash != null || (url.isBlank() && !stream.infoHash.isNullOrBlank())) {
-            val link = when {
-                isMagnet || isTorrentFile -> url
-                bareHash != null -> "magnet:?xt=urn:btih:${bareHash.lowercase()}"
-                else -> buildMagnetForStream(stream) ?: return null
-            }
-            return resolveTorrentViaTorrServer(stream, link)
+        // P2P: Stremio torrent addons return an infoHash (and no url), a magnet link, a bare or
+        // prefixed btih, or a .torrent URL. P2P on: the built-in seedpipe engine plays it.
+        // P2P off: an external TorrServer the user set up, if any.
+        if (isTorrentStream(stream)) {
+            val link = torrentLinkFor(stream) ?: return null
+            return resolveTorrent(stream, link)
         }
         if (url.isBlank()) return null
 
@@ -5239,12 +5264,14 @@ class StreamRepository @Inject constructor(
         return runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
     }
 
-    private fun buildMagnetForStream(stream: StreamSource): String? {
-        val infoHash = stream.infoHash?.trim().orEmpty()
+    private fun buildMagnetForStream(stream: StreamSource, hash: String? = null): String? {
+        val infoHash = (hash ?: stream.infoHash)?.trim().orEmpty()
         if (infoHash.isBlank()) return null
 
-        // Stremio addons usually provide raw 40-char hex infoHash.
-        val cleanHash = infoHash.lowercase().removePrefix("urn:btih:").removePrefix("btih:")
+        // Stremio addons usually provide raw 40-char hex infoHash; base32 becomes hex, which
+        // every engine (and seedpipe's bare-hash parser) accepts.
+        val stripped = infoHash.lowercase().removePrefix("urn:btih:").removePrefix("btih:")
+        val cleanHash = com.arflix.tv.p2p.SeedpipeClient.toHexInfoHash(stripped) ?: stripped
         if (cleanHash.isBlank()) return null
 
         val dn = (stream.behaviorHints?.filename?.trim().takeUnless { it.isNullOrBlank() }
@@ -5278,14 +5305,20 @@ class StreamRepository @Inject constructor(
     }
 
     /**
-     * Live swarm stats for a torrent TorrServer is playing or still fetching: connected peers,
-     * connected seeders and download speed. Reads the TorrServer named by [playUrl] (its "link="
-     * stream URL); before that URL exists, [infoHash] is looked up on the built-in engine, else the
-     * configured TorrServer (or 127.0.0.1:8090).
-     * Null when it isn't a torrent or no TorrServer answers.
+     * Live swarm stats for the torrent being loaded or played: connected peers, connected
+     * seeders and download speed. P2P on: the built-in seedpipe engine
+     * (GET /api/v1/torrents/{ih}/status), by the hash in its stream URL or [infoHash].
+     * Otherwise the external TorrServer named by [playUrl] ("link=" stream URL) or configured.
+     * Null when it isn't a torrent or the engine has nothing for it yet.
      */
     suspend fun torrServerPeerStats(playUrl: String?, infoHash: String? = null): TorrentSwarmStats? = withContext(Dispatchers.IO) {
-        if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return@withContext null
+        if (!com.arflix.tv.p2p.P2pSettings.torrentsAllowed) return@withContext null
+        if (com.arflix.tv.p2p.P2pSettings.isEnabled && com.arflix.tv.p2p.SeedpipeEngine.isBundled()) {
+            val h = com.arflix.tv.p2p.SeedpipeClient.infoHashFromStreamUrl(playUrl)
+                ?: com.arflix.tv.p2p.SeedpipeClient.toHexInfoHash(infoHash)
+                ?: return@withContext null
+            return@withContext com.arflix.tv.p2p.SeedpipeClient.swarmStats(okHttpClient, h)
+        }
         val uri = playUrl?.let { runCatching { android.net.Uri.parse(it) }.getOrNull() }
         val link = uri?.let { runCatching { it.getQueryParameter("link") }.getOrNull() }?.trim().orEmpty()
         val (base, hash) = if (uri != null && link.isNotBlank()) {
@@ -5294,14 +5327,10 @@ class StreamRepository @Inject constructor(
                 ?: return@withContext null
             "${uri.scheme}://${uri.encodedAuthority}" to h
         } else {
-            val h = infoHash?.trim()?.takeIf { it.matches(Regex("(?i)[a-f0-9]{40}")) } ?: return@withContext null
-            // The built-in engine when it runs, else the configured TorrServer (or 127.0.0.1:8090).
-            if (com.arflix.tv.p2p.SeedpipeEngine.isRunning()) {
-                com.arflix.tv.p2p.SeedpipeEngine.BASE_URL to h
-            } else {
-                val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
-                configured.ifBlank { "http://127.0.0.1:8090" } to h
-            }
+            val h = com.arflix.tv.p2p.SeedpipeClient.toHexInfoHash(infoHash) ?: return@withContext null
+            val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
+            if (configured.isBlank()) return@withContext null
+            configured to h
         }
         val client = okHttpClient.newBuilder()
             .callTimeout(4, TimeUnit.SECONDS)
@@ -5323,42 +5352,56 @@ class StreamRepository @Inject constructor(
         }.getOrNull()
     }
 
-    /** True when a TorrServer answers: the built-in engine, the configured URL or 127.0.0.1:8090. */
+    /** True when the torrent engine answers: built-in seedpipe (P2P on) or the external TorrServer. */
     suspend fun isTorrServerReachable(): Boolean = withContext(Dispatchers.IO) {
-        if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return@withContext false
-        if (com.arflix.tv.p2p.SeedpipeEngine.isRunning()) return@withContext true
+        if (!com.arflix.tv.p2p.P2pSettings.torrentsAllowed) return@withContext false
+        if (com.arflix.tv.p2p.P2pSettings.isEnabled && com.arflix.tv.p2p.SeedpipeEngine.isRunning()) return@withContext true
         val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
-        val bases = buildList {
-            if (configured.isNotBlank()) add(configured)
-            add("http://127.0.0.1:8090")
-        }.distinct()
+        if (configured.isBlank()) return@withContext false
         val client = okHttpClient.newBuilder()
             .callTimeout(3, TimeUnit.SECONDS)
             .connectTimeout(1500, TimeUnit.MILLISECONDS)
             .build()
-        bases.any { base ->
-            runCatching {
-                client.newCall(Request.Builder().url("$base/echo").get().build()).execute().use { it.code in 200..499 }
-            }.getOrDefault(false)
+        runCatching {
+            client.newCall(Request.Builder().url("$configured/echo").get().build()).execute().use { it.code in 200..499 }
+        }.getOrDefault(false)
+    }
+
+    /**
+     * Routing: "P2P torrents" on -> the built-in seedpipe engine (POST /api/v1/play). Otherwise
+     * (or in a build without the engine) -> the external TorrServer the user set, if any.
+     * No localhost TorrServer is guessed at.
+     */
+    private suspend fun resolveTorrent(stream: StreamSource, link: String): StreamSource? {
+        if (!com.arflix.tv.p2p.P2pSettings.torrentsAllowed) return null
+        if (com.arflix.tv.p2p.P2pSettings.isEnabled && com.arflix.tv.p2p.SeedpipeEngine.isBundled()) {
+            return resolveTorrentViaSeedpipe(stream, link)
         }
+        return resolveTorrentViaTorrServer(stream, link)
+    }
+
+    private suspend fun resolveTorrentViaSeedpipe(stream: StreamSource, link: String): StreamSource? = withContext(Dispatchers.IO) {
+        val ready = com.arflix.tv.p2p.SeedpipeEngine.awaitReady(SEEDPIPE_START_TIMEOUT_MS)
+        if (!ready) {
+            Log.w(TAG, "seedpipe engine not ready; torrent not played")
+            return@withContext null
+        }
+        val play = com.arflix.tv.p2p.SeedpipeClient.play(
+            baseClient = okHttpClient,
+            link = link,
+            fileIdx = stream.fileIdx,
+            budgetMs = SEEDPIPE_PLAY_BUDGET_MS,
+            prebufferMaxMs = SEEDPIPE_PREBUFFER_MAX_MS,
+        ) ?: return@withContext null
+        Log.i(TAG, "seedpipe play ih=${play.infoHash} file=${play.fileIndex} name=${play.fileName.take(80)}")
+        stream.copy(url = play.url, infoHash = stream.infoHash ?: play.infoHash)
     }
 
     private suspend fun resolveTorrentViaTorrServer(stream: StreamSource, magnet: String): StreamSource? {
-        // ARVIO+: P2P off means no TorrServer call at all.
-        if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return null
-        // The built-in engine first (started on demand, usually up in 1-3 s), then any
-        // configured TorrServer, then a TorrServe app on the device.
-        val builtInReady = withContext(Dispatchers.IO) {
-            com.arflix.tv.p2p.SeedpipeEngine.awaitReady(15_000)
-        }
+        // Only the external TorrServer the user set up (Settings); no localhost guessing.
         val configured = normalizeTorrServerBaseUrl(context.streamDataStore.data.first()[torrServerBaseUrlKey()].orEmpty())
-        val candidates = buildList {
-            if (builtInReady) add(com.arflix.tv.p2p.SeedpipeEngine.BASE_URL)
-            if (configured.isNotBlank()) add(configured)
-            // Common defaults on Android TV boxes / Fire TV.
-            add("http://127.0.0.1:8090")
-            add("http://localhost:8090")
-        }.distinct()
+        if (configured.isBlank()) return null
+        val candidates = listOf(configured)
 
         val encodedMagnet = URLEncoder.encode(magnet, "UTF-8")
 
@@ -5698,8 +5741,8 @@ class StreamRepository @Inject constructor(
     }
 
     suspend fun applyQualityRegexFilters(input: List<StreamSource>): List<StreamSource> {
-        // ARVIO+: with "P2P torrents" off, torrent sources never reach a list or auto-play.
-        val streams = if (com.arflix.tv.p2p.P2pSettings.isEnabled) input else input.filterNot { isTorrentStream(it) }
+        // ARVIO+: with no torrent engine (P2P off, no external TorrServer), torrent sources never reach a list or auto-play.
+        val streams = if (com.arflix.tv.p2p.P2pSettings.torrentsAllowed) input else input.filterNot { isTorrentStream(it) }
         if (streams.isEmpty()) return streams
         if (cachedQualityFilters.isEmpty) return streams
 
@@ -5798,7 +5841,7 @@ private object StreamRepositoryTypeTokens {
     val ADDON_HEALTH_TYPE: java.lang.reflect.Type = com.google.gson.reflect.TypeToken.getParameterized(Map::class.java, String::class.java, StreamRepository.AddonRuntimeHealth::class.java).type
 }
 
-/** ARVIO+: live torrent swarm as TorrServer sees it right now. */
+/** ARVIO+: live torrent swarm as the torrent engine sees it right now. */
 data class TorrentSwarmStats(val peers: Int, val seeds: Int, val downloadBytesPerSec: Double) {
     /** "👥 12 peers · 5 seeds · 1.4 MB/s" */
     fun label(): String {

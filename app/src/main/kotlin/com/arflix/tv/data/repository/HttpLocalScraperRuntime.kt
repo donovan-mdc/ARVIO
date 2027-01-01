@@ -195,10 +195,10 @@ class HttpLocalScraperRuntime @Inject constructor(
         }
         jobs.awaitAll()
             .flatten()
-            // P2P results (magnet links / btih hashes) are kept: playback hands them to TorrServer.
+            // P2P results (magnet links / btih hashes) are kept: playback hands them to the torrent engine.
             .filter {
                 it.url.startsWith("http://", ignoreCase = true) || it.url.startsWith("https://", ignoreCase = true) ||
-                    it.url.startsWith("magnet:", ignoreCase = true)
+                    it.url.startsWith("magnet:", ignoreCase = true) || TorrentIds.isTorrentId(it.url)
             }
             .distinctBy { it.url }
             .take(50)

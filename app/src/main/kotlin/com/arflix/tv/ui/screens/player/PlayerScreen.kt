@@ -746,15 +746,18 @@ private fun PlayerScreenContent(args: PlayerScreenArgs, viewModel: PlayerViewMod
     }
     var currentAspectRatioMode by remember { mutableStateOf(AspectRatioMode.AUTO) }
     var torrentPeerStats by remember { mutableStateOf<com.arflix.tv.data.repository.TorrentSwarmStats?>(null) }
-    // The selected torrent's hash, so the swarm shows while TorrServer is still
+    // The selected torrent's hash, so the swarm shows while the torrent engine is still
     // fetching metadata (before a play URL exists) and on the loading screen.
     val selectedTorrentHash = uiState.selectedStream?.let { s ->
-        s.infoHash?.trim()?.takeIf { it.length == 40 }
-            ?: Regex("(?i)btih:([a-f0-9]{40})").find(s.url.orEmpty())?.groupValues?.get(1)
+        com.arflix.tv.p2p.SeedpipeClient.toHexInfoHash(s.infoHash)
+            ?: Regex("(?i)btih:([a-z2-7]{32}|[a-f0-9]{40})").find(s.url.orEmpty())?.groupValues?.get(1)
+                ?.let { com.arflix.tv.p2p.SeedpipeClient.toHexInfoHash(it) }
     }?.lowercase()
     LaunchedEffect(uiState.selectedStreamUrl, selectedTorrentHash) {
         torrentPeerStats = null
-        val url = uiState.selectedStreamUrl?.takeIf { it.contains("link=") }
+        val url = uiState.selectedStreamUrl?.takeIf {
+            it.contains("link=") || com.arflix.tv.p2p.SeedpipeClient.infoHashFromStreamUrl(it) != null
+        }
         if (url == null && selectedTorrentHash == null) return@LaunchedEffect
         while (true) {
             torrentPeerStats = viewModel.torrentPeerStats(url, selectedTorrentHash)

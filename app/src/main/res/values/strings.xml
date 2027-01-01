@@ -1360,8 +1360,8 @@
     <string name="player_error_no_streams_media_servers">No streams found for this content. The configured media servers may not have this title.</string>
     <string name="player_error_no_streams_other_source">No streams found for this content. Try another source or check your configured sources.</string>
     <string name="player_error_resolve_stream_failed">Failed to resolve stream. Try another source.</string>
-    <string name="player_error_p2p_no_peers">TorrServer couldn\'t get this torrent from peers in time. Pick another source.</string>
-    <string name="player_error_p2p_needs_torrserver">P2P stream requires TorrServer. Install TorrServer and set its URL in Settings &gt; Add-ons.</string>
+    <string name="player_error_p2p_no_peers">Couldn\'t get this torrent from peers in time. Pick another source.</string>
+    <string name="player_error_p2p_needs_torrserver">P2P stream needs a torrent engine. Turn on P2P torrents in Settings &gt; Playback, or set a TorrServer URL in Settings &gt; Add-ons.</string>
     <string name="player_match_source_builtin">Built-in</string>
     <string name="player_match_source_hearing">Hearing</string>
     <string name="player_match_finding">Finding best subtitle…</string>
@@ -2287,7 +2287,7 @@
     <string name="app_font_system">System</string>
     <string name="app_font_inter">Inter</string>
     <string name="p2p_torrents">P2P torrents</string>
-    <string name="p2p_torrents_desc">Play torrent sources (magnets, info hashes) with ARVIO+\'s built-in TorrServer (or the configured TorrServer URL / a TorrServe app on 127.0.0.1:8090). Off: torrent sources are hidden and nothing P2P runs. Saved on this device.</string>
+    <string name="p2p_torrents_desc">Play torrent sources (magnets, info hashes, .torrent links) with ARVIO+\'s built-in seedpipe engine. Off: torrents play only through a TorrServer URL set in Settings &gt; Add-ons, and are hidden without one. Saved on this device.</string>
     <string name="playback_buffer_vod">Video buffer</string>
     <string name="playback_buffer_vod_desc">How far ahead films and episodes load, also while paused. Large or Maximum helps big remux files and slow sources such as Usenet, but uses more memory. Applies from the next title you play.</string>
     <string name="playback_buffer_live">Live TV buffer</string>

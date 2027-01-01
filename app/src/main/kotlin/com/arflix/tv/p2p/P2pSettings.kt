@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * "P2P torrents" switch. Saved per device (plain SharedPreferences, never cloud-synced),
- * OFF by default. Off: torrent sources are hidden and no TorrServer call is made.
+ * OFF by default. On: torrents play through the built-in seedpipe engine. Off: torrents play
+ * only through an external TorrServer the user set up (its URL in Settings); with neither,
+ * torrent sources are hidden and no torrent engine is called.
  */
 object P2pSettings {
     private const val PREFS = "arvio_p2p_device"
@@ -30,6 +32,13 @@ object P2pSettings {
     }
 
     val isEnabled: Boolean get() = _enabled.value
+
+    /** The active profile has an external TorrServer URL set (kept current by StreamRepository). */
+    @Volatile
+    var externalTorrServerConfigured: Boolean = false
+
+    /** Torrent sources are kept and playable: built-in engine on, or an external TorrServer set. */
+    val torrentsAllowed: Boolean get() = _enabled.value || externalTorrServerConfigured
 
     fun setEnabled(on: Boolean) {
         prefs?.edit()?.putBoolean(KEY_ENABLED, on)?.apply()

@@ -7,7 +7,7 @@ import java.net.URLDecoder
  * Catalog items whose id *is* a torrent: a magnet URI, a bare btih hash (40 hex or 32
  * base32), "urn:btih:<hash>", or an addon prefix followed by one ("xxx:<hash>",
  * "torrent:magnet:?xt=..."). Such ids never match TMDB, so they are shown natively and
- * played straight through TorrServer when no installed addon answers for them.
+ * played straight through the torrent engine when no installed addon answers for them.
  */
 internal object TorrentIds {
     private val HASH = Regex("^([0-9a-fA-F]{40}|[A-Za-z2-7]{32})$")
@@ -45,8 +45,8 @@ internal object TorrentIds {
 
     /** One playable source for a torrent id; playback hands the magnet to TorrServer. */
     fun stream(rawId: String?, title: String = ""): StreamSource? {
-        // No torrent sources while "P2P torrents" is off.
-        if (!com.arflix.tv.p2p.P2pSettings.isEnabled) return null
+        // No torrent sources without a torrent engine (P2P off and no external TorrServer).
+        if (!com.arflix.tv.p2p.P2pSettings.torrentsAllowed) return null
         val magnet = magnetFor(rawId) ?: return null
         val hash = BTIH_IN_MAGNET.find(magnet)?.groupValues?.get(1)?.lowercase()
         val label = title.trim().ifBlank { "Torrent" }
