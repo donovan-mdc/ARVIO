@@ -61,15 +61,40 @@ val downloadSherpaOnnx = tasks.register("downloadSherpaOnnx") {
 // ships no torrent engine. The release tarball is downloaded once into the Gradle user home,
 // checked against the release's SHA256SUMS value, and never committed. Its LICENSE, NOTICE and
 // THIRD-PARTY-LICENSES go into the sideload assets under licenses/seedpipe/.
+//
+// The executable is then packed with UPX (pinned release, archive checked against its published
+// SHA-256, `--best --lzma`): 9,892,936 -> 4,604,792 bytes, about 5 MB less on the device's disk
+// once the lib is extracted. It stays an executable lib*.so in nativeLibraryDir, the one place
+// Android lets an app exec from (W^X); the UPX stub unpacks in memory. UPX output is deterministic
+// for a given UPX version, input and options, so the packed file must match seedpipePackedSha256
+// or the build fails. UPX is GPLv2+ with an exception that leaves packed programs' licenses as-is.
+// UPX ships Windows and Linux binaries only; on any other build host, or with -Parvio.upx=false,
+// the stock executable is bundled instead (with a warning).
 val seedpipeVersion = "1.10.1"
 val seedpipeAsset = "seedpipe-$seedpipeVersion-android-armeabi-v7a.tar.gz"
 val seedpipeSha256 = "9e967ad5f2e0afc98ae7c1af2c6366a1f467bb08e44f7272e3f24832df4f4e7b"
+val seedpipeStockSha256 = "e920c9b952898110c33f5a6ee0582eac67e71ed0b2112f43e9c172b3d6553105"
+val seedpipePackedSha256 = "b0cdf80c2210658f5befef5800b30f7bce83707a4a123be94e26ea6effcc88ed"
+val upxVersion = "5.3.1"
+val upxHostAsset: Pair<String, String>? = run {
+    val os = System.getProperty("os.name").lowercase()
+    val arch = System.getProperty("os.arch").lowercase()
+    when {
+        os.contains("windows") -> "upx-$upxVersion-win64.zip" to "9ff51d1646153b33e8c595b02a4f042fe76be6e7f0abcb752918373ac1f9af04"
+        os.contains("linux") && (arch == "amd64" || arch == "x86_64") -> "upx-$upxVersion-amd64_linux.tar.xz" to "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad"
+        os.contains("linux") && (arch == "aarch64" || arch == "arm64") -> "upx-$upxVersion-arm64_linux.tar.xz" to "e227cff8f0458b9754c9fa8747d094237b34be0ad5466d6fc89d7cee542963a8"
+        else -> null
+    }
+}
+val seedpipeUpx = (findProperty("arvio.upx")?.toString() ?: "true").toBoolean() && upxHostAsset != null
 val seedpipeDir = File(gradle.gradleUserHomeDir, "arvio-cache/seedpipe/$seedpipeVersion")
-val seedpipeJniDir = File(seedpipeDir, "jni")
+val seedpipeJniDir = File(seedpipeDir, if (seedpipeUpx) "jni-upx$upxVersion" else "jni")
 val seedpipeAssetsDir = File(seedpipeDir, "assets")
+val upxDir = File(gradle.gradleUserHomeDir, "arvio-cache/upx/$upxVersion")
 val downloadSeedpipe = tasks.register("downloadSeedpipe") {
     inputs.property("version", seedpipeVersion)
     inputs.property("sha256", seedpipeSha256)
+    inputs.property("upx", if (seedpipeUpx) upxVersion else "off")
     outputs.dir(seedpipeDir)
     fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -88,22 +113,27 @@ val downloadSeedpipe = tasks.register("downloadSeedpipe") {
         val licenses = File(seedpipeAssetsDir, "licenses/seedpipe")
         val tarball = File(seedpipeDir, seedpipeAsset)
         val wanted = listOf("LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt")
-        if (exe.isFile && wanted.all { File(licenses, it).isFile } && tarball.isFile && sha256(tarball) == seedpipeSha256) return@doLast
+        val wantedExeSha = if (seedpipeUpx) seedpipePackedSha256 else seedpipeStockSha256
+        if (!seedpipeUpx) logger.warn("downloadSeedpipe: bundling the unpacked seedpipe executable (UPX off or no UPX build for this host)")
+        if (exe.isFile && sha256(exe) == wantedExeSha && wanted.all { File(licenses, it).isFile } &&
+            tarball.isFile && sha256(tarball) == seedpipeSha256) return@doLast
         seedpipeDir.mkdirs()
-        if (!tarball.isFile || sha256(tarball) != seedpipeSha256) {
-            val url = "https://github.com/lieranderl/seedpipe/releases/download/v$seedpipeVersion/$seedpipeAsset"
+        fun download(url: String, dest: File, expected: String) {
             logger.lifecycle("Downloading $url")
-            val partial = File(tarball.path + ".part")
+            val partial = File(dest.path + ".part")
             try {
                 URI(url).toURL().openConnection().apply {
                     connectTimeout = 30_000
                     readTimeout = 120_000
                 }.getInputStream().use { input -> partial.outputStream().use { output -> input.copyTo(output) } }
-                check(sha256(partial) == seedpipeSha256) { "Checksum mismatch for $url" }
-                Files.move(partial.toPath(), tarball.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                check(sha256(partial) == expected) { "Checksum mismatch for $url" }
+                Files.move(partial.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
             } finally {
                 partial.delete()
             }
+        }
+        if (!tarball.isFile || sha256(tarball) != seedpipeSha256) {
+            download("https://github.com/lieranderl/seedpipe/releases/download/v$seedpipeVersion/$seedpipeAsset", tarball, seedpipeSha256)
         }
         // Minimal ustar reader: the release tarball holds one directory with the executable,
         // LICENSE, NOTICE, THIRD-PARTY-LICENSES.txt and README.md.
@@ -134,6 +164,49 @@ val downloadSeedpipe = tasks.register("downloadSeedpipe") {
             }
         }
         check(found == 1 + wanted.size) { "Unexpected contents in $seedpipeAsset" }
+        check(sha256(exe) == seedpipeStockSha256) { "Unexpected seedpipe executable in $seedpipeAsset" }
+        if (seedpipeUpx) {
+            val (upxAsset, upxSha256) = upxHostAsset!!
+            val windows = upxAsset.endsWith(".zip")
+            val upx = File(upxDir, if (windows) "upx.exe" else "upx")
+            val upxArchive = File(upxDir, upxAsset)
+            if (!upx.isFile || !upxArchive.isFile || sha256(upxArchive) != upxSha256) {
+                upxDir.mkdirs()
+                if (!upxArchive.isFile || sha256(upxArchive) != upxSha256) {
+                    download("https://github.com/upx/upx/releases/download/v$upxVersion/$upxAsset", upxArchive, upxSha256)
+                }
+                upx.delete()
+                if (windows) {
+                    java.util.zip.ZipInputStream(upxArchive.inputStream().buffered()).use { zip ->
+                        while (true) {
+                            val entry = zip.nextEntry ?: break
+                            if (entry.name.substringAfterLast('/') == "upx.exe") upx.outputStream().use { zip.copyTo(it) }
+                        }
+                    }
+                } else {
+                    // The Linux builds are .tar.xz, which the JDK cannot read; use the host's tar.
+                    val tmp = File(upxDir, "x").apply { deleteRecursively(); mkdirs() }
+                    val tar = ProcessBuilder("tar", "-xJf", upxArchive.path, "-C", tmp.path).inheritIO().start()
+                    check(tar.waitFor() == 0) { "tar could not extract $upxAsset (needs xz)" }
+                    tmp.walk().first { it.isFile && it.name == "upx" }.copyTo(upx, overwrite = true)
+                    tmp.deleteRecursively()
+                }
+                check(upx.isFile) { "upx not found in $upxAsset" }
+                upx.setExecutable(true)
+            }
+            val packed = File(exe.path + ".upx")
+            packed.delete()
+            val proc = ProcessBuilder(upx.path, "--best", "--lzma", "-q", "--no-progress", "-o", packed.path, exe.path)
+                .redirectErrorStream(true).start()
+            val out = proc.inputStream.bufferedReader().readText()
+            check(proc.waitFor() == 0 && packed.isFile) { "UPX failed on libseedpipe.so:\n$out" }
+            val packedSha = sha256(packed)
+            check(packedSha == seedpipePackedSha256) {
+                "UPX $upxVersion produced libseedpipe.so sha256 $packedSha, expected $seedpipePackedSha256"
+            }
+            Files.move(packed.toPath(), exe.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            logger.lifecycle("libseedpipe.so packed with UPX $upxVersion: ${exe.length()} bytes")
+        }
         exe.setExecutable(true)
     }
 }
@@ -431,7 +504,7 @@ android {
             // ARVIO+: libseedpipe.so is an executable, so native libs must be extracted to disk
             // (Android only lets an app exec files from its native library dir).
             useLegacyPackaging = true
-            // Already stripped by the seedpipe release; leave the executable untouched.
+            // Already stripped by the seedpipe release and UPX-packed; stripping would break the packed file.
             keepDebugSymbols += "**/libseedpipe.so"
             // sherpa-onnx's JNI library only needs libonnxruntime; its C/C++ API libraries are unused.
             excludes += setOf("lib/*/libsherpa-onnx-c-api.so", "lib/*/libsherpa-onnx-cxx-api.so")
